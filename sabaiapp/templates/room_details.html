@@ -10,6 +10,8 @@
 <body class="bg-dark text-light py-5">
 
 <main>
+    <!-- <p>ROOM OWNER {{ room.owner}}</p> -->
+    <!-- <p>CURRENT USER {{ user.username }}</p> -->
     <div class="container">
         <div class="row justify-content-center mb-4">
             <div class="col-12 col-md-8 col-lg-6">
@@ -24,8 +26,8 @@
 
                     <a href="{% url 'room_list' %}" class="btn btn-outline-light w-100 mb-2 rounded-4">Back to Room List</a>
                     <a href="https://www.google.com/maps/search/?api=1&query={{ room.location_latitude }},{{ room.location_longitude }}" class="btn btn-outline-info w-100 mb-3 rounded-4">Show on Google Maps</a>
-
-                    {% if not room.bought %}
+                    <!-- DONT ALLOW USER TO BUY THE ROOM LISTED BY THEMSELVES -->
+                    {% if not room.bought and room.owner != user.username %}
                     <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST">
                         <input type="hidden" id="amount" name="amount" value="{{ room.price_per_month }}">
                         <input type="hidden" id="tax_amount" name="tax_amount" value="0">
@@ -41,8 +43,11 @@
 
                         <button type="submit" class="btn btn-success w-100 rounded-4 mb-3">Pay with eSewa</button>
                     </form>
-                    {% else %}
-                        <p class="text-success text-center mb-3">Payment has been made for this student.</p>
+                    {% elif  room.owner == user.username %}
+                        <p class="text-danger text-center mb-3">You cant buy your own room</p>
+                    {% endif %}
+                    {% if room.bought %}
+                        <p class="text-success text-center mb-3">This room has already been bought.</p>
                     {% endif %}
                 </div>
             </div>

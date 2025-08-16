@@ -77,7 +77,7 @@ def room_detail(request, room_id):
         messages.error(request, 'PLEASE SIGNIN')
         return redirect('user_signin')
     room = get_object_or_404(Room, id=room_id)
-    context = {'room': room}
+    context = {'room': room , 'user' : request.user}
     return render(request, 'room_details.html', context=context)
 
 
