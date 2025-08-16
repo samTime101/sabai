@@ -1,6 +1,6 @@
 ## TODOs
 - [x] Add Esewa payment integration
-- [ ] Login and Authentication
+- [x] Login and Authentication
 - [ ] AI for scanning images and safety
 - [ ] seperate dashboard to user, homeowners & riders
 
