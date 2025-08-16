@@ -1,6 +1,23 @@
-from django.shortcuts import render , get_object_or_404
+from django.shortcuts import render , get_object_or_404 , redirect
 from .models import Room,RoomImage
 from django.contrib import messages
+import base64, json
+from django.views.decorators.csrf import csrf_exempt
+
+
+@csrf_exempt
+def payment_success(request,room_id):
+    room = get_object_or_404(Room, id=room_id)
+    b64_data = request.GET.get('data')
+    # CONVERT B64 DATA TO JSON
+    json_data = base64.b64decode(b64_data).decode('utf-8')
+    data = json.loads(json_data)
+    if data.get('status') == 'COMPLETE':
+        room.bought = True
+        room.save()
+        return render(request,'success.html',data)
+    else:
+        return redirect('index')
 
 def index(request):
     rooms = Room.objects.all()  
@@ -45,3 +62,5 @@ def room_detail(request, room_id):
     room = get_object_or_404(Room, id=room_id)
     context = {'room': room}
     return render(request, 'room_details.html', context=context)
+
+

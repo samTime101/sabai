@@ -1,17 +1,5 @@
 from django.db import models
 import uuid
-# USER WILL ADD ROOM DETAILS HERE
-# PLAN 
-# LOCATION LATITUDE 
-# LOCATION LONGITUDE
-# PRICE PER MONTH
-# IMAGES MIN 1 IMAGE MAX 6 IMAGES
-# DESCRIPTION
-# TITLE
-# OWNER
-# PHONE NUMBER
-# IMAGE SAVING FORMAT : 
-# owner_name_id/room_id/image_name_1.jpg
 
 def room_image_path(instance, filename):
     ext = filename.split('.')[-1]
@@ -27,6 +15,7 @@ class Room(models.Model):
     title = models.CharField(max_length=255)
     owner = models.CharField(max_length=100)
     phone_number = models.CharField(max_length=15)
+    bought = models.BooleanField(default=False)
 
     def __str__(self):
         return str(self.id)
@@ -38,3 +27,7 @@ class RoomImage(models.Model):
 
     def __str__(self):
         return f"Image for Room {self.room.id}"
+    
+
+# RIDER CLASS TO DELIVER PEOPLE WHO BOUGHT TO THE ROOM
+# TODO
