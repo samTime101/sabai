@@ -113,7 +113,8 @@ def user_signin(request):
             if user is not None:
                 login(request, user)
                 messages.success(request, 'LOGIN SUCCESSFUL')
-                return redirect('add_rooms')
+                context = {'user': user}
+                return render(request, 'add_rooms.html', context=context)
             else:
                 messages.error(request, 'INVALID EMAIL OR PASSWORD.')
         except User.DoesNotExist:

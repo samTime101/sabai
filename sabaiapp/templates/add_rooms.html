@@ -42,7 +42,7 @@
               {% csrf_token %}
 
               <input type="text" id="title" name="title" class="form-control mb-3 rounded-4" placeholder="Title" required>
-              <input type="text" id="owner" name="owner" class="form-control mb-3 rounded-4" placeholder="Owner" required>
+              <input type="text" id="owner" name="owner" class="form-control mb-3 rounded-4" placeholder="Owner" value="{{ user.username }}" readonly disabled>
               <input type="number" id="price_per_month" name="price_per_month" class="form-control mb-3 rounded-4" placeholder="Price per Month" required>
               <input type="text" id="location_latitude" name="location_latitude" class="form-control mb-3 rounded-4" placeholder="Latitude" required>
               <input type="text" id="location_longitude" name="location_longitude" class="form-control mb-3 rounded-4" placeholder="Longitude" required>
