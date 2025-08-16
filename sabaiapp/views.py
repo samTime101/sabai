@@ -33,7 +33,7 @@ def add_rooms(request):
     if request.method == 'POST':
         if "add-room" in request.POST:
             title = request.POST.get('title')
-            owner = request.POST.get('owner')
+            owner = request.POST.get('owner', request.user.username) 
             price_per_month = request.POST.get('price_per_month')
             location_latitude = request.POST.get('location_latitude')
             location_longitude = request.POST.get('location_longitude')
