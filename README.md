@@ -3,6 +3,7 @@
 - [x] Login and Authentication
 - [ ] AI for scanning images and safety
 - [ ] seperate dashboard to user, homeowners & riders
+- [ ] Completely remove esewa integration and enable room.openforbooking = 'true' or 'false' by owner
 
 
 ## What I Can Do
