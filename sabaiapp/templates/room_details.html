@@ -13,8 +13,11 @@
     <p>Owner: {{ room.owner }}</p>
     <p>Phone Number: {{ room.phone_number }}</p>
     <p>Location: {{ room.location_latitude }}, {{ room.location_longitude }}</p>
-    {% if room.room_image %}
-        <img src="{{ room.room_image.url }}" alt="Room Image" style="max-width: 50%; height: auto;">
-    {% endif %}
+{% for image in room.images.all %}
+    <img src="{{ image.image.url }}" alt="Room Image" style="max-width: 50%; height: auto; margin-bottom: 10px;">
+{% empty %}
+    <p>No images available for this room.</p>
+{% endfor %}
+
 </body>
 </html>
