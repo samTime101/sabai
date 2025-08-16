@@ -1,12 +1,17 @@
 from django.shortcuts import render , get_object_or_404 , redirect
-from .models import Room,RoomImage
+from .models import Room,RoomImage 
 from django.contrib import messages
 import base64, json
 from django.views.decorators.csrf import csrf_exempt
-
+from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login , logout
 
 @csrf_exempt
 def payment_success(request,room_id):
+    # CHECK IF USER IS LOGGED IN
+    if not request.user.is_authenticated:
+        messages.error(request, 'PLEASE SIGNIN')
+        return redirect('user_signin')
     room = get_object_or_404(Room, id=room_id)
     b64_data = request.GET.get('data')
     # CONVERT B64 DATA TO JSON
@@ -17,9 +22,13 @@ def payment_success(request,room_id):
         room.save()
         return render(request,'success.html',data)
     else:
-        return redirect('index')
+        return redirect('add_rooms')
 
-def index(request):
+def add_rooms(request):
+    # CHECK IF USER IS LOGGED IN
+    if not request.user.is_authenticated:
+        messages.error(request, 'PLEASE SIGNIN')
+        return redirect('user_signin')
     rooms = Room.objects.all()  
     if request.method == 'POST':
         if "add-room" in request.POST:
@@ -45,22 +54,77 @@ def index(request):
             for image in room_images:
                 RoomImage.objects.create(room=room, image=image)
 
-            messages.success(request, 'Room added successfully!')
+            messages.success(request, 'ROOM ADDED SUCCESSFULLY')
 
     context = {'rooms': rooms}
-    return render(request, 'index.html', context=context)
+    return render(request, 'add_rooms.html', context=context)
 
 
 
 def room_list(request):
+    # CHECK IF USER IS LOGGED IN
+    if not request.user.is_authenticated:
+        messages.error(request, 'PLEASE SIGNIN')
+        return redirect('user_signin')
     rooms = Room.objects.all()
     context = {'rooms': rooms}
     return render(request, 'room_list.html', context=context)
 
 
 def room_detail(request, room_id):
+    # CHECK IF USER IS LOGGED IN
+    if not request.user.is_authenticated:
+        messages.error(request, 'PLEASE SIGNIN')
+        return redirect('user_signin')
     room = get_object_or_404(Room, id=room_id)
     context = {'room': room}
     return render(request, 'room_details.html', context=context)
 
 
+
+def user_signup(request):
+    if request.user.is_authenticated:
+        messages.error(request, 'YOU ARE ALREADY LOGGED IN')
+        return redirect('add_rooms')
+
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+
+        User.objects.create_user(username=username, email=email, password=password)
+        messages.success(request, 'ACCOUNT CREATED SUCCESSFULLY')
+        return redirect('user_signin')
+
+    return render(request, 'signup.html')
+
+
+
+def user_signin(request):
+    if request.method == 'POST' and 'signin' in request.POST:
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+
+        try:
+            user_obj = User.objects.get(email=email)
+            # AUTHENTICATE USER USING EMAIL AND PASSWORD
+            user = authenticate(request, username=user_obj.username, password=password)
+
+            if user is not None:
+                login(request, user)
+                messages.success(request, 'LOGIN SUCCESSFUL')
+                return redirect('add_rooms')
+            else:
+                messages.error(request, 'INVALID EMAIL OR PASSWORD.')
+        except User.DoesNotExist:
+            messages.error(request, 'INVALID EMAIL OR PASSWORD.')
+
+    return render(request, 'signin.html')
+
+def user_signout(request):
+    if request.user.is_authenticated:
+        messages.success(request, 'LOGGED OUT SUCCESSFULLY')
+        logout(request)
+    else:
+        messages.error(request, 'YOU ARE NOT LOGGED IN')
+    return redirect('user_signin')
