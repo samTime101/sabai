@@ -7,6 +7,6 @@ class RoomImageInline(admin.TabularInline):
 
 @admin.register(Room)
 class RoomAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title', 'owner', 'price_per_month', 'location_latitude', 'location_longitude','phone_number','description','bought')
+    list_display = ('id', 'title', 'owner', 'price_per_month', 'location_latitude', 'location_longitude','phone_number','description','bought', 'buyer')
     inlines = [RoomImageInline]
 

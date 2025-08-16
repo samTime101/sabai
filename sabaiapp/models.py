@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.db import models
 import uuid
 
@@ -10,13 +11,22 @@ class Room(models.Model):
     location_latitude = models.FloatField()
     location_longitude = models.FloatField()
     price_per_month = models.DecimalField(max_digits=10, decimal_places=2)
-    # room_image = models.ImageField(upload_to=room_image_path)
     description = models.TextField()
     title = models.CharField(max_length=255)
-    owner = models.CharField(max_length=100)
+    owner = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='rooms_owned',
+    )
     phone_number = models.CharField(max_length=15)
     bought = models.BooleanField(default=False)
-
+    buyer = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='bought_rooms'
+    )
     def __str__(self):
         return str(self.id)
     

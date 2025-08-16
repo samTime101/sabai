@@ -4,14 +4,13 @@ from django.contrib import messages
 import base64, json
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login , logout
+from django.contrib.auth import authenticate, login , logout 
+from django.contrib.auth.decorators import login_required
 
 @csrf_exempt
+@login_required
 def payment_success(request,room_id):
-    # CHECK IF USER IS LOGGED IN
-    if not request.user.is_authenticated:
-        messages.error(request, 'PLEASE SIGNIN')
-        return redirect('user_signin')
+
     room = get_object_or_404(Room, id=room_id)
     b64_data = request.GET.get('data')
     # CONVERT B64 DATA TO JSON
@@ -19,63 +18,57 @@ def payment_success(request,room_id):
     data = json.loads(json_data)
     if data.get('status') == 'COMPLETE':
         room.bought = True
+        room.buyer = request.user
         room.save()
-        return render(request,'success.html',data)
+        messages.success(request, 'PAYMENT SUCCESSFUL')
+        data = {'room': room, 'user': request.user}
+        return render(request,'add_rooms.html',data)
     else:
+        messages.error(request, 'PAYMENT FAILED')
         return redirect('add_rooms')
 
+@login_required
 def add_rooms(request):
-    # CHECK IF USER IS LOGGED IN
-    if not request.user.is_authenticated:
-        messages.error(request, 'PLEASE SIGNIN')
-        return redirect('user_signin')
+
     rooms = Room.objects.all()  
-    if request.method == 'POST':
-        if "add-room" in request.POST:
-            title = request.POST.get('title')
-            owner = request.POST.get('owner', request.user.username) 
-            price_per_month = request.POST.get('price_per_month')
-            location_latitude = request.POST.get('location_latitude')
-            location_longitude = request.POST.get('location_longitude')
-            phone_number = request.POST.get('phone_number')
-            description = request.POST.get('description')
-            
-            room = Room.objects.create(
-                title=title,
-                owner=owner,
-                price_per_month=price_per_month,
-                location_latitude=location_latitude,
-                location_longitude=location_longitude,
-                phone_number=phone_number,
-                description=description
-            )
+    if request.method == 'POST' and 'add-room' in request.POST:
+        title = request.POST.get('title')
+        owner = request.user
+        price_per_month = request.POST.get('price_per_month')
+        location_latitude = request.POST.get('location_latitude')
+        location_longitude = request.POST.get('location_longitude')
+        phone_number = request.POST.get('phone_number')
+        description = request.POST.get('description')
+        
+        room = Room.objects.create(
+            title=title,
+            owner=owner,
+            price_per_month=price_per_month,
+            location_latitude=location_latitude,
+            location_longitude=location_longitude,
+            phone_number=phone_number,
+            description=description
+        )
 
-            room_images = request.FILES.getlist('room_image')
-            for image in room_images:
-                RoomImage.objects.create(room=room, image=image)
+        room_images = request.FILES.getlist('room_image')
+        for image in room_images:
+            RoomImage.objects.create(room=room, image=image)
 
-            messages.success(request, 'ROOM ADDED SUCCESSFULLY')
+        messages.success(request, 'ROOM ADDED SUCCESSFULLY')
 
     context = {'rooms': rooms}
     return render(request, 'add_rooms.html', context=context)
 
 
-
+@login_required
 def room_list(request):
-    # CHECK IF USER IS LOGGED IN
-    if not request.user.is_authenticated:
-        messages.error(request, 'PLEASE SIGNIN')
-        return redirect('user_signin')
     rooms = Room.objects.all()
     context = {'rooms': rooms}
     return render(request, 'room_list.html', context=context)
 
-
+@login_required
 def room_detail(request, room_id):
-    # CHECK IF USER IS LOGGED IN
-    if not request.user.is_authenticated:
-        messages.error(request, 'PLEASE SIGNIN')
-        return redirect('user_signin')
+
     room = get_object_or_404(Room, id=room_id)
     context = {'room': room , 'user' : request.user}
     return render(request, 'room_details.html', context=context)
@@ -122,10 +115,8 @@ def user_signin(request):
 
     return render(request, 'signin.html')
 
+@login_required
 def user_signout(request):
-    if request.user.is_authenticated:
-        messages.success(request, 'LOGGED OUT SUCCESSFULLY')
-        logout(request)
-    else:
-        messages.error(request, 'YOU ARE NOT LOGGED IN')
+    logout(request)
+    messages.success(request, 'LOGGED OUT SUCCESSFULLY')
     return redirect('user_signin')
