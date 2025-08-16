@@ -7,6 +7,8 @@
 </head>
 <body>
     <a href="{% url 'room_list' %}">Back to Room List</a>
+    <br>
+    <a href="https://www.google.com/maps/search/?api=1&query={{ room.location_latitude }},{{ room.location_longitude }}">Show location in google maps</a>
     <h1>{{ room.title }}</h1>
     <p>{{ room.description }}</p>
     <p>Price: {{ room.price_per_month }}</p>
