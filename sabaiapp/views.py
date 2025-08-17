@@ -89,8 +89,7 @@ def user_signup(request):
         messages.success(request, 'ACCOUNT CREATED SUCCESSFULLY')
         return redirect('user_signin')
 
-    return render(request, 'signup.html')
-
+    return redirect('user_signin')
 
 
 def user_signin(request):
@@ -107,13 +106,14 @@ def user_signin(request):
                 login(request, user)
                 messages.success(request, 'LOGIN SUCCESSFUL')
                 context = {'user': user}
-                return render(request, 'add_rooms.html', context=context)
+                # return render(request, 'room_list.html', context=context)
+                return redirect('room_list')
             else:
                 messages.error(request, 'INVALID EMAIL OR PASSWORD.')
         except User.DoesNotExist:
             messages.error(request, 'INVALID EMAIL OR PASSWORD.')
 
-    return render(request, 'signin.html')
+    return redirect('user_signin')
 
 @login_required
 def user_signout(request):
