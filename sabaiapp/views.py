@@ -138,7 +138,7 @@ def user_signin(request):
 
             if user is not None:
                 login(request, user)
-                messages.success(request, 'LOGIN SUCCESSFUL')
+                # messages.success(request, 'LOGIN SUCCESSFUL')
                 return redirect('listing_list')
             else:
                 messages.error(request, 'INVALID EMAIL OR PASSWORD.')
@@ -154,44 +154,43 @@ def user_signout(request):
     messages.success(request, 'LOGGED OUT SUCCESSFULLY')
     return redirect('user_signin')
 
-# FULLY 100% WORKING NAHUNJEL SAMMA WE WILL NOT MERGE ON MAIN
-# @login_required
-# def user_dashboard(request, section="profile"):
-#     template_map = {
-#         "profile": "user_dashboard/profile.html",
-#         "listings": "user_dashboard/listings.html",
-#         "rents": "user_dashboard/rents.html",
-#         "payments": "user_dashboard/payments.html",
-#     }
+@login_required
+def user_dashboard(request, section="profile"):
+    template_map = {
+        "profile": "user_dashboard/profile.html",
+        "listings": "user_dashboard/listings.html",
+        "rents": "user_dashboard/rents.html",
+        "payments": "user_dashboard/payments.html",
+    }
 
-#     # fetch context dynamically
-#     context = {}
-#     if section == "profile":
-#         context["user"] = request.user
-#     elif section == "listings":
-#         context["listings"] = Listing.objects.filter(owner=request.user)
-#     elif section == "rents":
-#         context["rents"] = Listing.objects.filter(buyer=request.user)
-#     elif section == "payments":
-#         context["payments"] = Payment.objects.filter(sender=request.user)
+    # fetch context dynamically
+    context = {}
+    if section == "profile":
+        context["user"] = request.user
+    elif section == "listings":
+        context["listings"] = Listing.objects.filter(owner=request.user)
+    elif section == "rents":
+        context["rents"] = Listing.objects.filter(buyer=request.user)
+    elif section == "payments":
+        context["payments"] = Payment.objects.filter(sender=request.user)
 
-#     template = template_map.get(section, "user_dashboard/profile.html")
-#     return render(request, "user_dashboard/base.html", {
-#         "section_template": template,
-#         **context,
-#     })
+    template = template_map.get(section, "user_dashboard/profile.html")
+    return render(request, "user_dashboard/base.html", {
+        "section_template": template,
+        **context,
+    })
 
 
 # TEMPORARY SOLUTION
-@login_required
-def user_profile(request):
-    user = request.user
-    owned_listings = Listing.objects.filter(owner=user)
-    bought_listings = Listing.objects.filter(buyer=user)
+# @login_required
+# def user_profile(request):
+#     user = request.user
+#     owned_listings = Listing.objects.filter(owner=user)
+#     bought_listings = Listing.objects.filter(buyer=user)
 
-    context = {
-        'user': user,
-        'owned_listings': owned_listings,
-        'bought_listings': bought_listings,
-    }
-    return render(request, 'user_profile.html', context=context)
+#     context = {
+#         'user': user,
+#         'owned_listings': owned_listings,
+#         'bought_listings': bought_listings,
+#     }
+#     return render(request, 'user_profile.html', context=context)
