@@ -115,7 +115,7 @@ def user_signin(request):
                 login(request, user)
                 messages.success(request, 'LOGIN SUCCESSFUL')
                 context = {'user': user}
-                return render(request, 'room_list.html', context=context)
+                return render(request, 'listing_list.html', context=context)
             else:
                 messages.error(request, 'INVALID EMAIL OR PASSWORD.')
         except User.DoesNotExist:
