@@ -66,7 +66,6 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    // Activate all toasts on page load
     document.addEventListener("DOMContentLoaded", () => {
         const toastElList = [].slice.call(document.querySelectorAll('.toast'))
         toastElList.map(toastEl => new bootstrap.Toast(toastEl).show())
@@ -88,22 +87,45 @@
             price: "{{ listing.price }}",
             lat: {{ listing.location_latitude }},
             lng: {{ listing.location_longitude }},
-            listing_type: "{{ listing.get_listing_type_display|escapejs }}"
+            listing_type: "{{ listing.get_listing_type_display|escapejs }}",
+            owner_id: {{ listing.owner.id }},
+            buyer_id: {% if listing.buyer %}{{ listing.buyer.id }}{% else %}null{% endif %}
         }{% if not forloop.last %},{% endif %}
         {% endfor %}
     ];
 
     listings.forEach(listing => {
-        const marker = L.marker([listing.lat, listing.lng]).addTo(map);
+        let iconUrl;
+
+        if (listing.buyer_id === {{ user.id }}) {
+            iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png';
+        } else if (listing.owner_id === {{ user.id }}) {
+            iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png';
+        } else {
+            iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png';
+        }
+
+        const icon = L.icon({
+            iconUrl: iconUrl,
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+        let ownerText = listing.owner_id === {{ user.id }} ? 'You' : 'Owner';
+        let boughtText = listing.buyer_id ? (listing.buyer_id === {{ user.id }} ? 'You' : 'You') : 'Not Bought';
+        const marker = L.marker([listing.lat, listing.lng], { icon }).addTo(map);
         marker.bindPopup(
             `<b>${listing.title}</b><br>
+            Owner: ${ownerText}<br>
+            Bought By: ${boughtText}<br>
             Type: ${listing.listing_type}<br>
             ${listing.description}<br>
             Price: ${listing.price}<br>
             <a href="/listing_detail/${listing.id}/">View Details</a>`
         );
     });
-    
 </script>
 
 </html>

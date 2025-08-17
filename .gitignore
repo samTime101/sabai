@@ -9,3 +9,6 @@ ENV/
 .idea/
 .DS_Store
 Thumbs.db
+sabaiapp/migrations/
+*.log
+sabaiapp/__pycache__/

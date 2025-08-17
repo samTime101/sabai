@@ -7,6 +7,13 @@ class ListingImageInline(admin.TabularInline):
 
 @admin.register(Listing)
 class ListingAdmin(admin.ModelAdmin):
-    list_display = ('id', 'title', 'owner', 'price', 'location_latitude', 'location_longitude','phone_number','description','bought', 'buyer','listing_type')
+    list_display = (
+        'id', 'title', 'owner', 'price', 'location_latitude', 'location_longitude',
+        'phone_number', 'description', 'bought', 'buyer', 'listing_type',
+        'payment_enabled_users',  
+    )
     inlines = [ListingImageInline]
 
+    def payment_enabled_users(self, obj):
+        return ", ".join([user.username for user in obj.allowed_to_pay.all()])
+    payment_enabled_users.short_description = "Payment Enabled Users"

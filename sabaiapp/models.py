@@ -27,6 +27,11 @@ class Listing(models.Model):
     )
     phone_number = models.CharField(max_length=15)
     bought = models.BooleanField(default=False)
+    allowed_to_pay = models.ManyToManyField(
+        User,
+        related_name='allowed_to_pay_listings',
+        blank=True
+    )
     buyer = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,

@@ -73,7 +73,7 @@ def add_listings(request):
 @login_required
 def listing_list(request):
     listings = Listing.objects.all()
-    context = {'listings': listings}
+    context = {'listings': listings, 'user': request.user}
     return render(request, 'listing_list.html', context=context)
 
 @login_required
@@ -124,25 +124,21 @@ def user_signin(request):
     return render(request, 'signin.html')
 
 @login_required
-def user_listings(request):
-    listings = Listing.objects.filter(owner=request.user)
-    context = {'listings': listings}
-    return render(request, 'user_listings.html', context=context)
-
-@login_required
-def user_payments(request):
-    listings = Listing.objects.filter(buyer=request.user)
-    context = {'listings': listings}
-    return render(request, 'user_payments.html', context=context)
-
-@login_required
 def user_profile(request):
-    context = {'user': request.user}
-    return render(request, 'user_profile.html', context=context)  
+    user = request.user
+    owned_listings = Listing.objects.filter(owner=user)
+    bought_listings = Listing.objects.filter(buyer=user)
+
+    context = {
+        'user': user,
+        'owned_listings': owned_listings,
+        'bought_listings': bought_listings,
+    }
+    return render(request, 'user_profile.html', context=context)
+
 
 @login_required
 def user_signout(request):
     logout(request)
     messages.success(request, 'LOGGED OUT SUCCESSFULLY')
     return redirect('user_signin')
-
