@@ -1,5 +1,6 @@
+from decimal import Decimal
 from django.shortcuts import render , get_object_or_404 , redirect
-from .models import Room,RoomImage 
+from .models import Listing, ListingImage
 from django.contrib import messages
 import base64, json
 from django.views.decorators.csrf import csrf_exempt
@@ -9,19 +10,19 @@ from django.contrib.auth.decorators import login_required
 
 @csrf_exempt
 @login_required
-def payment_success(request,room_id):
+def payment_success(request,listing_id):
 
-    room = get_object_or_404(Room, id=room_id)
+    listing = get_object_or_404(Listing, id=listing_id)
     b64_data = request.GET.get('data')
     # CONVERT B64 DATA TO JSON
     json_data = base64.b64decode(b64_data).decode('utf-8')
     data = json.loads(json_data)
     if data.get('status') == 'COMPLETE':
-        room.bought = True
-        room.buyer = request.user
-        room.save()
+        listing.bought = True
+        listing.buyer = request.user
+        listing.save()
         messages.success(request, 'PAYMENT SUCCESSFUL')
-        data = {'room': room, 'user': request.user}
+        data = {'listing': listing, 'user': request.user}
         return render(request,'add_rooms.html',data)
     else:
         messages.error(request, 'PAYMENT FAILED')
@@ -30,47 +31,55 @@ def payment_success(request,room_id):
 @login_required
 def add_rooms(request):
 
-    rooms = Room.objects.all()  
-    if request.method == 'POST' and 'add-room' in request.POST:
+    listings = Listing.objects.all() 
+    listing_choices = Listing.Listing_Type.choices 
+
+    if request.method == 'POST' and 'add-listing' in request.POST:
         title = request.POST.get('title')
         owner = request.user
-        price_per_month = request.POST.get('price_per_month')
-        location_latitude = request.POST.get('location_latitude')
-        location_longitude = request.POST.get('location_longitude')
+        price = Decimal(request.POST.get('price'))
+        location_latitude = Decimal(request.POST.get('location_latitude'))
+        location_longitude = Decimal(request.POST.get('location_longitude'))
         phone_number = request.POST.get('phone_number')
         description = request.POST.get('description')
-        
-        room = Room.objects.create(
+        listing_type = request.POST.get('listing_type')
+
+        if listing_type not in dict(listing_choices):
+            messages.error(request, 'INVALID LISTING TYPE')
+            return redirect('add_rooms')
+
+        listing = Listing.objects.create(
             title=title,
             owner=owner,
-            price_per_month=price_per_month,
+            price=price,
+            listing_type=listing_type,
             location_latitude=location_latitude,
             location_longitude=location_longitude,
             phone_number=phone_number,
             description=description
         )
 
-        room_images = request.FILES.getlist('room_image')
-        for image in room_images:
-            RoomImage.objects.create(room=room, image=image)
+        listing_images = request.FILES.getlist('listing_image')
+        for image in listing_images:
+            ListingImage.objects.create(listing=listing, image=image)
 
-        messages.success(request, 'ROOM ADDED SUCCESSFULLY')
+        messages.success(request, 'LISTING ADDED SUCCESSFULLY')
 
-    context = {'rooms': rooms}
+    context = {'listings': listings, 'listing_choices': listing_choices}
     return render(request, 'add_rooms.html', context=context)
 
 
 @login_required
 def room_list(request):
-    rooms = Room.objects.all()
-    context = {'rooms': rooms}
+    listings = Listing.objects.all()
+    context = {'listings': listings}
     return render(request, 'room_list.html', context=context)
 
 @login_required
 def room_detail(request, room_id):
 
-    room = get_object_or_404(Room, id=room_id)
-    context = {'room': room , 'user' : request.user}
+    listing = get_object_or_404(Listing, id=room_id)
+    context = {'listing': listing , 'user' : request.user}
     return render(request, 'room_details.html', context=context)
 
 
@@ -89,7 +98,7 @@ def user_signup(request):
         messages.success(request, 'ACCOUNT CREATED SUCCESSFULLY')
         return redirect('user_signin')
 
-    return redirect('user_signin')
+    return render(request, 'signup.html')
 
 
 def user_signin(request):
@@ -106,14 +115,13 @@ def user_signin(request):
                 login(request, user)
                 messages.success(request, 'LOGIN SUCCESSFUL')
                 context = {'user': user}
-                # return render(request, 'room_list.html', context=context)
-                return redirect('room_list')
+                return render(request, 'room_list.html', context=context)
             else:
                 messages.error(request, 'INVALID EMAIL OR PASSWORD.')
         except User.DoesNotExist:
             messages.error(request, 'INVALID EMAIL OR PASSWORD.')
 
-    return redirect('user_signin')
+    return render(request, 'signin.html')
 
 @login_required
 def user_signout(request):

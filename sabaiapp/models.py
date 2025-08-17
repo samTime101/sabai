@@ -2,21 +2,28 @@ from django.contrib.auth.models import User
 from django.db import models
 import uuid
 
-def room_image_path(instance, filename):
+# CODE FORMATTED ON AUGUST 17
+
+
+def listing_image_path(instance, filename):
     ext = filename.split('.')[-1]
     filename = f"{uuid.uuid4()}.{ext}"
-    return f"owner_{instance.room.owner}/room_{instance.room.id}/{filename}"
+    return f"owner_{instance.listing.owner.id}/listing_{instance.listing.id}/{filename}"
 
-class Room(models.Model):
+
+class Listing(models.Model):
+    class Listing_Type(models.TextChoices):
+        BOOKS = 'books'
+        ROOMS = 'rooms'
     location_latitude = models.FloatField()
     location_longitude = models.FloatField()
-    price_per_month = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
     description = models.TextField()
     title = models.CharField(max_length=255)
     owner = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name='rooms_owned',
+        related_name='listings_owned',
     )
     phone_number = models.CharField(max_length=15)
     bought = models.BooleanField(default=False)
@@ -25,19 +32,25 @@ class Room(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='bought_rooms'
+        related_name='bought_listings'
+    )
+    listing_type = models.CharField(
+        max_length=10,
+        choices=Listing_Type.choices,
+        null=False,
+        blank=False,
     )
     def __str__(self):
         return str(self.id)
     
 # ALLOW MULTIPLE IMAGES OF SAME ROOM
-class RoomImage(models.Model):
-    room = models.ForeignKey(Room, related_name='images', on_delete=models.CASCADE)
-    image = models.ImageField(upload_to=room_image_path)
+class ListingImage(models.Model):
+    listing = models.ForeignKey(Listing, related_name='images', on_delete=models.CASCADE)
+    image = models.ImageField(upload_to=listing_image_path)
 
     def __str__(self):
-        return f"Image for Room {self.room.id}"
-    
+        return f"{self.listing.id}"
+
 
 # RIDER CLASS TO DELIVER PEOPLE WHO BOUGHT TO THE ROOM
 # TODO

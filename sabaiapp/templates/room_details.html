@@ -16,38 +16,38 @@
         <div class="row justify-content-center mb-4">
             <div class="col-12 col-md-8 col-lg-6">
                 <div class="card bg-gray-900 border-0 shadow-lg p-4 rounded-4">
-                    <h1 class="text-white fw-bold text-center mb-3">{{ room.title }}</h1>
-                    
-                    <p class="mb-2"><strong>Description:</strong> {{ room.description }}</p>
-                    <p class="mb-2"><strong>Price:</strong> {{ room.price_per_month }}</p>
-                    <p class="mb-2"><strong>Owner:</strong> {{ room.owner }}</p>
-                    <p class="mb-2"><strong>Phone Number:</strong> {{ room.phone_number }}</p>
-                    <p class="mb-2"><strong>Location:</strong> {{ room.location_latitude }}, {{ room.location_longitude }}</p>
+                    <h1 class="text-white fw-bold text-center mb-3">{{ listing.title }}</h1>
+
+                    <p class="mb-2"><strong>Description:</strong> {{ listing.description }}</p>
+                    <p class="mb-2"><strong>Price:</strong> {{ listing.price }}</p>
+                    <p class="mb-2"><strong>Owner:</strong> {{ listing.owner }}</p>
+                    <p class="mb-2"><strong>Phone Number:</strong> {{ listing.phone_number }}</p>
+                    <p class="mb-2"><strong>Location:</strong> {{ listing.location_latitude }}, {{ listing.location_longitude }}</p>
 
                     <a href="{% url 'room_list' %}" class="btn btn-outline-light w-100 mb-2 rounded-4">Back to Room List</a>
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ room.location_latitude }},{{ room.location_longitude }}" class="btn btn-outline-info w-100 mb-3 rounded-4">Show on Google Maps</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ listing.location_latitude }},{{ listing.location_longitude }}" class="btn btn-outline-info w-100 mb-3 rounded-4">Show on Google Maps</a>
                     <!-- DONT ALLOW USER TO BUY THE ROOM LISTED BY THEMSELVES -->
-                    {% if not room.bought and room.owner != user %}
+                    {% if not listing.bought and listing.owner != user %}
                     <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST">
-                        <input type="hidden" id="amount" name="amount" value="{{ room.price_per_month }}">
+                        <input type="hidden" id="amount" name="amount" value="{{ listing.price }}">
                         <input type="hidden" id="tax_amount" name="tax_amount" value="0">
-                        <input type="hidden" id="total_amount" name="total_amount" value="{{ room.price_per_month }}">
+                        <input type="hidden" id="total_amount" name="total_amount" value="{{ listing.price }}">
                         <input type="hidden" id="transaction_uuid" name="transaction_uuid" value="">
                         <input type="hidden" id="product_code" name="product_code" value="EPAYTEST">
                         <input type="hidden" id="product_service_charge" name="product_service_charge" value="0">
                         <input type="hidden" id="product_delivery_charge" name="product_delivery_charge" value="0">
-                        <input type="hidden" id="success_url" name="success_url" value="http://127.0.0.1:8000/payment/success/{{ room.id }}">
+                        <input type="hidden" id="success_url" name="success_url" value="http://127.0.0.1:8000/payment/success/{{ listing.id }}">
                         <input type="hidden" id="failure_url" name="failure_url" value="http://127.0.0.1:8000/">
                         <input type="hidden" id="signed_field_names" name="signed_field_names" value="total_amount,transaction_uuid,product_code">
                         <input type="hidden" id="signature" name="signature" value="">
                         <button type="submit" class="btn btn-success w-100 rounded-4 mb-3">Pay with eSewa</button>
                     </form>
-                    {% elif room.owner == user %}
-                        <p class="text-danger text-center mb-3">You cant buy your own room</p>
+                    {% elif listing.owner == user %}
+                        <p class="text-danger text-center mb-3">You cant buy your own listing</p>
                     {% endif %}
                     <!-- TODO:: CHECK IF USER HAS BOUGHT THIS ROOM AND USER IS NOT OWNER -->
-                    {% if room.bought %}
-                        <p class="text-success text-center mb-3">This room has already been bought by {{ room.buyer.username }} (buyer email: {{ room.buyer.email }})</p>
+                    {% if listing.bought %}
+                        <p class="text-success text-center mb-3">THIS LISTING HAS ALREADY BOUGHT BY {{ listing.buyer.username }} (buyer email: {{ listing.buyer.email }})</p>
 
                     {% endif %}
                 </div>
@@ -57,12 +57,12 @@
         <div class="row justify-content-center">
             <div class="col-12 col-md-8 col-lg-6">
                 <div class="card bg-gray-900 border-0 shadow-lg p-4 rounded-4">
-                    <h3 class="text-white fw-bold text-center mb-3">Room Images</h3>
+                    <h3 class="text-white fw-bold text-center mb-3">Listing Images</h3>
                     <div class="d-flex flex-wrap justify-content-center gap-3">
-                        {% for image in room.images.all %}
-                            <img src="{{ image.image.url }}" alt="Room Image" class="img-fluid rounded-4" style="max-width: 45%; height: auto;">
+                        {% for image in listing.images.all %}
+                            <img src="{{ image.image.url }}" alt="Listing Image" class="img-fluid rounded-4" style="max-width: 45%; height: auto;">
                         {% empty %}
-                            <p class="text-center">No images available for this room.</p>
+                            <p class="text-center">No images available for this listing.</p>
                         {% endfor %}
                     </div>
                 </div>
