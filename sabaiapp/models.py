@@ -47,7 +47,7 @@ class Listing(models.Model):
     )
     def __str__(self):
         return str(self.id)
-    
+
 # ALLOW MULTIPLE IMAGES OF SAME ROOM
 class ListingImage(models.Model):
     listing = models.ForeignKey(Listing, related_name='images', on_delete=models.CASCADE)
@@ -55,3 +55,22 @@ class ListingImage(models.Model):
 
     def __str__(self):
         return f"{self.listing.id}"
+
+class Payment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    listing = models.ForeignKey(Listing, related_name="payments_listings", on_delete=models.CASCADE)
+    sender = models.ForeignKey(User, related_name="payments_sender", on_delete=models.CASCADE)
+
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+
+    # Gateway info
+    provider = models.CharField(max_length=50)  # 'esewa', 'khalti', 'stripe', etc.
+    signature = models.TextField(null=False, blank=False, unique=True)  #hased and converted to base64, rn just hashed
+    payload = models.JSONField(null=True, blank=True)  # full JSON from eSewa/Stripe (very useful!)
+    created_at = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return f"{self.sender.username} → {self.listing.title}({self.provider}))"
+
+# RIDER CLASS TO DELIVER PEOPLE WHO BOUGHT TO THE ROOM
+# TODO
