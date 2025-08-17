@@ -10,6 +10,7 @@ urlpatterns = [
     path('signin/', views.user_signin, name='user_signin'),
     path('signout/', views.user_signout, name='user_signout'),
    path('user_dashboard/<str:section>/', views.user_dashboard, name='user_dashboard'),
+   path('user_dashboard/', views.user_dashboard, name='user_dashboard'),
 
 
 ]
