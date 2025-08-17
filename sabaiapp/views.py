@@ -154,6 +154,7 @@ def user_signout(request):
     messages.success(request, 'LOGGED OUT SUCCESSFULLY')
     return redirect('user_signin')
 
+# FULLY 100% WORKING NAHUNJEL SAMMA WE WILL NOT MERGE ON MAIN
 # @login_required
 # def user_dashboard(request, section="profile"):
 #     template_map = {
@@ -180,6 +181,8 @@ def user_signout(request):
 #         **context,
 #     })
 
+
+# TEMPORARY SOLUTION
 @login_required
 def user_profile(request):
     user = request.user
