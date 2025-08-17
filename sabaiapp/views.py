@@ -22,8 +22,8 @@ def payment_success(request,listing_id):
         listing.buyer = request.user
         listing.save()
         messages.success(request, 'PAYMENT SUCCESSFUL')
-        data = {'listing': listing, 'user': request.user}
-        return render(request,'listing_details.html',data)
+        context = {'listing': listing, 'user': request.user}
+        return render(request,'listing_details.html', context)
     else:
         messages.error(request, 'PAYMENT FAILED')
         return redirect('add_listings')
@@ -114,8 +114,7 @@ def user_signin(request):
             if user is not None:
                 login(request, user)
                 messages.success(request, 'LOGIN SUCCESSFUL')
-                context = {'user': user}
-                return render(request, 'listing_list.html', context=context)
+                return redirect('listing_list')
             else:
                 messages.error(request, 'INVALID EMAIL OR PASSWORD.')
         except User.DoesNotExist:
