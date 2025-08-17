@@ -10,23 +10,21 @@
 <body class="bg-dark text-light py-5">
 
 <main>
-    <!-- <p>ROOM OWNER {{ room.owner}}</p> -->
-    <!-- <p>CURRENT USER {{ user.username }}</p> -->
     <div class="container">
         <div class="row justify-content-center mb-4">
             <div class="col-12 col-md-8 col-lg-6">
                 <div class="card bg-gray-900 border-0 shadow-lg p-4 rounded-4">
                     <h1 class="text-white fw-bold text-center mb-3">{{ listing.title }}</h1>
-
+                    <p class="mb-2"><strong>Type:</strong> {{ listing.get_listing_type_display }}</p>
                     <p class="mb-2"><strong>Description:</strong> {{ listing.description }}</p>
                     <p class="mb-2"><strong>Price:</strong> {{ listing.price }}</p>
                     <p class="mb-2"><strong>Owner:</strong> {{ listing.owner }}</p>
                     <p class="mb-2"><strong>Phone Number:</strong> {{ listing.phone_number }}</p>
                     <p class="mb-2"><strong>Location:</strong> {{ listing.location_latitude }}, {{ listing.location_longitude }}</p>
 
-                    <a href="{% url 'room_list' %}" class="btn btn-outline-light w-100 mb-2 rounded-4">Back to Room List</a>
+                    <a href="{% url 'listing_list' %}" class="btn btn-outline-light w-100 mb-2 rounded-4">Back to Listings</a>
                     <a href="https://www.google.com/maps/search/?api=1&query={{ listing.location_latitude }},{{ listing.location_longitude }}" class="btn btn-outline-info w-100 mb-3 rounded-4">Show on Google Maps</a>
-                    <!-- DONT ALLOW USER TO BUY THE ROOM LISTED BY THEMSELVES -->
+                    <!-- DONT ALLOW USER TO BUY THE LISTING LISTED BY THEMSELVES -->
                     {% if not listing.bought and listing.owner != user %}
                     <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST">
                         <input type="hidden" id="amount" name="amount" value="{{ listing.price }}">
@@ -45,7 +43,7 @@
                     {% elif listing.owner == user %}
                         <p class="text-danger text-center mb-3">You cant buy your own listing</p>
                     {% endif %}
-                    <!-- TODO:: CHECK IF USER HAS BOUGHT THIS ROOM AND USER IS NOT OWNER -->
+                    <!-- TODO:: CHECK IF USER HAS BOUGHT THIS LISTING AND USER IS NOT OWNER -->
                     {% if listing.bought %}
                         <p class="text-success text-center mb-3">THIS LISTING HAS ALREADY BOUGHT BY {{ listing.buyer.username }} (buyer email: {{ listing.buyer.email }})</p>
 

@@ -14,9 +14,9 @@
     <div class="container">
         <div class="row justify-content-center mb-4">
             <div class="col-12 col-md-8 col-lg-6 text-center">
-                <h1 class="fw-bold mb-3">Sabai Rooms</h1>
+                <h1 class="fw-bold mb-3">Sabai Listings</h1>
                 <div class="d-flex justify-content-between mb-3">
-                    <a href="{% url 'add_rooms' %}" class="btn btn-outline-light w-100 me-2 rounded-4">Add Rooms</a>
+                    <a href="{% url 'add_listings' %}" class="btn btn-outline-light w-100 me-2 rounded-4">Add Listings</a>
                     <a href="{% url 'user_signout' %}" class="btn btn-outline-light w-100 ms-2 rounded-4">Sign Out</a>
             </div>
         </div>
@@ -27,23 +27,6 @@
                 </div>
             </div>
         </div>
-        <!-- <div class="row justify-content-center mt-4">
-            <div class="col-12 col-md-8 col-lg-6">
-                <div class="list-group">
-                    {% for room in rooms %}
-                        <a href="{% url 'room_detail' room.id %}" class="list-group-item list-group-item-action bg-gray-800 text-light rounded-4 mb-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span>{{ room.title }}</span>
-                                <span class="badge bg-success rounded-pill">{{ room.price_per_month }}</span>
-                            </div>
-                        </a>
-                    {% empty %}
-                        <p class="text-center text-muted">No rooms available.</p>
-                    {% endfor %}
-                </div>
-            </div>
-        </div> -->
-
     </div>
 </main>
 
@@ -84,7 +67,7 @@
             Type: ${listing.listing_type}<br>
             ${listing.description}<br>
             Price: ${listing.price}<br>
-            <a href="/room_detail/${listing.id}/">View Details</a>`
+            <a href="/listing_detail/${listing.id}/">View Details</a>`
         );
     });
     

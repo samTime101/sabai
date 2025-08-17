@@ -23,13 +23,13 @@ def payment_success(request,listing_id):
         listing.save()
         messages.success(request, 'PAYMENT SUCCESSFUL')
         data = {'listing': listing, 'user': request.user}
-        return render(request,'add_rooms.html',data)
+        return render(request,'listing_details.html',data)
     else:
         messages.error(request, 'PAYMENT FAILED')
-        return redirect('add_rooms')
+        return redirect('add_listings')
 
 @login_required
-def add_rooms(request):
+def add_listings(request):
 
     listings = Listing.objects.all() 
     listing_choices = Listing.Listing_Type.choices 
@@ -46,7 +46,7 @@ def add_rooms(request):
 
         if listing_type not in dict(listing_choices):
             messages.error(request, 'INVALID LISTING TYPE')
-            return redirect('add_rooms')
+            return redirect('add_listings')
 
         listing = Listing.objects.create(
             title=title,
@@ -66,28 +66,28 @@ def add_rooms(request):
         messages.success(request, 'LISTING ADDED SUCCESSFULLY')
 
     context = {'listings': listings, 'listing_choices': listing_choices}
-    return render(request, 'add_rooms.html', context=context)
+    return render(request, 'add_listings.html', context=context)
 
 
 @login_required
-def room_list(request):
+def listing_list(request):
     listings = Listing.objects.all()
     context = {'listings': listings}
-    return render(request, 'room_list.html', context=context)
+    return render(request, 'listing_list.html', context=context)
 
 @login_required
-def room_detail(request, room_id):
+def listing_detail(request, listing_id):
 
-    listing = get_object_or_404(Listing, id=room_id)
+    listing = get_object_or_404(Listing, id=listing_id)
     context = {'listing': listing , 'user' : request.user}
-    return render(request, 'room_details.html', context=context)
+    return render(request, 'listing_details.html', context=context)
 
 
 
 def user_signup(request):
     if request.user.is_authenticated:
         messages.error(request, 'YOU ARE ALREADY LOGGED IN')
-        return redirect('add_rooms')
+        return redirect('add_listings')
 
     if request.method == 'POST':
         username = request.POST.get('username')

@@ -19,7 +19,7 @@
       <div class="row justify-content-center mb-4">
         <div class="col-12 col-md-8 col-lg-6">
           <div class="card bg-gray-900 border-0 shadow-lg p-4 rounded-4">
-            <h1 class="text-white fw-bold text-center mb-4">Add Room</h1>
+            <h1 class="text-white fw-bold text-center mb-4">Add Listing</h1>
             <p>
               
                 <!-- TOGGLE ALERT WHICH CAN BE DISMISSED -->
@@ -34,7 +34,7 @@
             </p>
             <!-- TWO BUTTONS DIV -->
             <div class="d-flex justify-content-between mb-3">
-              <a href="{% url 'room_list' %}" class="btn btn-outline-light w-100 me-2 rounded-4">Home</a>
+              <a href="{% url 'listing_list' %}" class="btn btn-outline-light w-100 me-2 rounded-4">Home</a>
               <!-- <a href="{% url 'user_signout' %}" class="btn btn-outline-light w-100 ms-2 rounded-4">Sign Out</a> -->
             </div>
             <form action="" method="post" enctype="multipart/form-data">
@@ -59,7 +59,7 @@
                   {% endfor %}
                 </select>
                </div>
-              <button type="submit" name="add-listing" class="btn btn-light w-100 rounded-4 mb-3">Add Room</button>
+              <button type="submit" name="add-listing" class="btn btn-light w-100 rounded-4 mb-3">Add Listing</button>
             </form>
 
             {% if error %}
