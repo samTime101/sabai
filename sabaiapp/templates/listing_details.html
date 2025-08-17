@@ -21,10 +21,9 @@
                     <p class="mb-2"><strong>Owner:</strong> {{ listing.owner }}</p>
                     <p class="mb-2"><strong>Phone Number:</strong> {{ listing.phone_number }}</p>
                     <p class="mb-2"><strong>Location:</strong> {{ listing.location_latitude }}, {{ listing.location_longitude }}</p>
-
                     <a href="{% url 'listing_list' %}" class="btn btn-outline-light w-100 mb-2 rounded-4">Back to Listings</a>
                     <!-- TODO:SHOW ON GOOGLE MAPS DIRECTION ADDING USER CURRENT LOCATION TO THE LISTED LOCATION -->
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ listing.location_latitude }},{{ listing.location_longitude }}" class="btn btn-outline-info w-100 mb-3 rounded-4">Show on Google Maps</a>
+                    <button id="redirect_maps" class="btn btn-primary w-100 mb-2 rounded-4">View on Google Maps</button>
                     <!-- DONT ALLOW USER TO BUY THE LISTING LISTED BY THEMSELVES -->
                     {% if not listing.bought and listing.owner != user %}
                     <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST">
@@ -85,26 +84,51 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"></script>
 
 <script>
+document.addEventListener("DOMContentLoaded", function() {
     // RANDOM UUID FOR EACH TRANSACTION
     const txnId = "TXN" + Math.floor(Math.random() * 1000000000);
-    document.getElementById("transaction_uuid").value = txnId;
 
-    // USING THE DEFINED VALUE
-    const totalAmount = document.getElementById("total_amount").value;
-    const productCode = document.getElementById("product_code").value;
+    const transactionInput = document.getElementById("transaction_uuid");
+    const totalAmountInput = document.getElementById("total_amount");
+    const productCodeInput = document.getElementById("product_code");
+    const signatureInput = document.getElementById("signature");
 
-    //ORDER MATTERS
-    const signedString = `total_amount=${totalAmount},transaction_uuid=${txnId},product_code=${productCode}`;
+    if (transactionInput && totalAmountInput && productCodeInput && signatureInput) {
+        transactionInput.value = txnId;
 
-    // SECRET KEY FROM TEST CREDENTIALS
-    const secret = "8gBm/:&EnhH.1/q";
+        const totalAmount = totalAmountInput.value;
+        const productCode = productCodeInput.value;
 
-    //  HMAC-SHA256 ENCODED IN BASE 64
-    const hash = CryptoJS.HmacSHA256(signedString, secret);
-    const hashInBase64 = CryptoJS.enc.Base64.stringify(hash);
+        // ORDER MATTERS
+        const signedString = `total_amount=${totalAmount},transaction_uuid=${txnId},product_code=${productCode}`;
 
-    document.getElementById("signature").value = hashInBase64;
+        // SECRET KEY FROM TEST CREDENTIALS
+        const secret = "8gBm/:&EnhH.1/q";
 
+        // HMAC-SHA256 ENCODED IN BASE 64
+        const hash = CryptoJS.HmacSHA256(signedString, secret);
+        signatureInput.value = CryptoJS.enc.Base64.stringify(hash);
+    } else {
+        console.error("ESEWA FORM DISABLED!");
+    }
 
+    // GOOGLE MAPS BUTTON
+    const redirectBtn = document.getElementById("redirect_maps");
+    if (redirectBtn && navigator.geolocation) {
+        redirectBtn.addEventListener("click", function() {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                const userLatitude = position.coords.latitude;
+                const userLongitude = position.coords.longitude;
+                const listingLatitude = "{{ listing.location_latitude }}";
+                const listingLongitude = "{{ listing.location_longitude }}";
+                const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${listingLatitude},${listingLongitude}&origin=${userLatitude},${userLongitude}`;
+                window.open(mapsUrl, "_blank");
+            }, function(error) {
+                console.error("Error getting location: ", error);
+                alert("Unable to retrieve your location. Please enable location services.");
+            });
+        });
+    }
+});
 </script>
 </html>

@@ -104,16 +104,16 @@
 
     const listings = [
         {% for listing in listings %}
-    {
-        id: { { listing.id } },
-        title: "{{ listing.title|escapejs }}",
+        {
+            id: {{ listing.id }},
+            title: "{{ listing.title|escapejs }}",
             description: "{{ listing.description|escapejs }}",
-                price: "{{ listing.price }}",
-                    lat: { { listing.location_latitude } },
-        lng: { { listing.location_longitude } },
-        listing_type: "{{ listing.get_listing_type_display|escapejs }}"
-    } {% if not forloop.last %}, {% endif %}
-    {% endfor %}
+            price: "{{ listing.price }}",
+            lat: {{ listing.location_latitude }},
+            lng: {{ listing.location_longitude }},
+            listing_type: "{{ listing.get_listing_type_display|escapejs }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
     ];
 
     listings.forEach(listing => {
@@ -126,7 +126,7 @@
             <a href="/listing_detail/${listing.id}/">View Details</a>`
         );
     });
-
+    
 </script>
 
 </html>
