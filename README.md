@@ -1,6 +1,9 @@
 ## TODOs
+- [x] red for own listing, green means bought by you and blue means unbought
+- [ ] black means bought by others 
+- [ ] Add a functionality so that lister can delete his listing
 - [x] Add bootstrap in `signup` and `signin`
-- [ ] Dont allow listing on same co-ordinate
+- [x] Dont allow listing on same co-ordinate
 - [x] Page for lister listing all his listings
 - [x] Page for renter with all his rentings
 - [ ] AI for scanning images and safety
@@ -8,10 +11,11 @@
 - [x] Login and Authentication
 
 
-## What I Can Do
+## FURTHER FUNCTIONALITIES
 
 ```
-Seperate page for lister and normal user
-lister can not edit price and cannot change photos other than deleting the listing which the listing is atleast 2 days old 
-aru we will plan
+on we should add a toggle on `listing_list.html` with
+<rooms> or <books> if selected rooms , we shall only see rooms markers 
+<rooms> wiil be default
+
 ```
