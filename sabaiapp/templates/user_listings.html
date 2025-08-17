@@ -1,0 +1,9 @@
+{% for listing in listings %}
+    <a href="{% url 'listing_detail' listing.id %}">
+        <h3>{{ listing.title }}</h3>
+    </a>
+    <p>{{ listing.description }}</p>
+    <p>{{ listing.price }}</p>
+    <p>{{ listing.get_listing_type_display }}</p>
+    <hr>
+{% endfor %}
