@@ -129,9 +129,20 @@ def user_listings(request):
     context = {'listings': listings}
     return render(request, 'user_listings.html', context=context)
 
+@login_required
+def user_payments(request):
+    listings = Listing.objects.filter(buyer=request.user)
+    context = {'listings': listings}
+    return render(request, 'user_payments.html', context=context)
+
+@login_required
+def user_profile(request):
+    context = {'user': request.user}
+    return render(request, 'user_profile.html', context=context)  
 
 @login_required
 def user_signout(request):
     logout(request)
     messages.success(request, 'LOGGED OUT SUCCESSFULLY')
     return redirect('user_signin')
+
