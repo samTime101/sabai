@@ -1,11 +1,2 @@
-db.sqlite3
-media/
-__pycache__/
-*.py[cod]
-env/
-venv/
-ENV/
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+# Created by venv; see https://docs.python.org/3/library/venv.html
+*
