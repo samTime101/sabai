@@ -1,22 +1,22 @@
 <div class="container py-4">
-  <h2 class="mb-4">Rented Listings</h2>
+  <h2 class="mb-4">Rents</h2>
 
-  {% if listings %}
+  {% if rents %}
   <div class="row g-3">
-    {% for listing in listings %}
+    {% for rent in rents %}
     <div class="col-12 col-md-6 col-lg-4">
       <div class="card bg-secondary shadow-sm h-100">
-        {% if listing.listingimage_set.first %}
-        <img src="{{ listing.listingimage_set.first.image.url }}" class="card-img-top" alt="{{ listing.title }}">
+        {% if rent.rentimage_set.first %}
+        <img src="{{ rent.rentimage_set.first.image.url }}" class="card-img-top" alt="{{ rent.title }}">
         {% endif %}
         <div class="card-body">
-          <h5 class="card-title">{{ listing.title }}</h5>
-          <p class="card-text text-truncate">{{ listing.description }}</p>
-          <p class="fw-bold mb-1">Price: {{ listing.price }}</p>
-          <span class="badge bg-info">{{ listing.get_listing_type_display }}</span>
+          <h5 class="card-title">{{ rent.title }}</h5>
+          <p class="card-text text-truncate">{{ rent.description }}</p>
+          <p class="fw-bold mb-1">Price: {{ rent.price }}</p>
+          <span class="badge bg-info">{{ rent.get_rent_type_display }}</span>
         </div>
         <div class="card-footer d-flex justify-content-between">
-          <a href="{% url 'listing_detail' listing.id %}" class="btn btn-sm btn-light">View</a>
+          <a href="{% url 'rent_detail' rent.id %}" class="btn btn-sm btn-light">View</a>
         </div>
       </div>
     </div>

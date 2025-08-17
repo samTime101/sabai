@@ -1,28 +1,22 @@
 <div class="container py-4">
   <h2 class="mb-4">Owned Listings</h2>
-
-  {% if listings %}
-  <div class="row g-3">
-    {% for listing in listings %}
-    <div class="col-12 col-md-6 col-lg-4">
-      <div class="card bg-secondary shadow-sm h-100">
-        {% if listing.listingimage_set.first %}
-        <img src="{{ listing.listingimage_set.first.image.url }}" class="card-img-top" alt="{{ listing.title }}">
-        {% endif %}
+  {% if owned_listings %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for listing in owned_listings %}
+    <div class="col">
+      <div class="card h-100 bg-dark text-light border-light shadow-sm rounded-4">
         <div class="card-body">
           <h5 class="card-title">{{ listing.title }}</h5>
-          <p class="card-text text-truncate">{{ listing.description }}</p>
-          <p class="fw-bold mb-1">Price: {{ listing.price }}</p>
-          <span class="badge bg-info">{{ listing.get_listing_type_display }}</span>
-        </div>
-        <div class="card-footer d-flex justify-content-between">
-          <a href="{% url 'listing_detail' listing.id %}" class="btn btn-sm btn-light">View</a>
+          <p class="card-text text-muted">{{ listing.listing_type }}</p>
+          <p class="card-text fw-bold">NRS {{ listing.price }}</p>
+          <a href="{% url 'listing_detail' listing.id %}" class="btn btn-outline-light btn-sm rounded-4">View
+            Details</a>
         </div>
       </div>
     </div>
     {% endfor %}
   </div>
   {% else %}
-  <p class="text-muted">You haven’t added any listings yet.</p>
+  <p class="text-muted">You haven't added any listings yet.</p>
   {% endif %}
 </div>
