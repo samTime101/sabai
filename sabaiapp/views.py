@@ -124,6 +124,13 @@ def user_signin(request):
     return render(request, 'signin.html')
 
 @login_required
+def user_listings(request):
+    listings = Listing.objects.filter(owner=request.user)
+    context = {'listings': listings}
+    return render(request, 'user_listings.html', context=context)
+
+
+@login_required
 def user_signout(request):
     logout(request)
     messages.success(request, 'LOGGED OUT SUCCESSFULLY')
