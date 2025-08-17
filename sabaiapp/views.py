@@ -1,39 +1,63 @@
 from decimal import Decimal
 from django.shortcuts import render , get_object_or_404 , redirect
-from .models import Listing, ListingImage
+from .models import Listing, ListingImage, Payment
 from django.contrib import messages
 import base64, json
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login , logout 
+from django.contrib.auth import authenticate, login , logout
 from django.contrib.auth.decorators import login_required
 
 @csrf_exempt
 @login_required
-def payment_success(request,listing_id):
-
+def payment_success(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
-    b64_data = request.GET.get('data')
-    # CONVERT B64 DATA TO JSON
-    json_data = base64.b64decode(b64_data).decode('utf-8')
-    data = json.loads(json_data)
-    if data.get('status') == 'COMPLETE':
-        listing.bought = True
-        listing.buyer = request.user
-        listing.save()
-        messages.success(request, 'PAYMENT SUCCESSFUL')
-        # context = {'listing': listing, 'user': request.user}
-        # return render(request,'listing_details.html', context)
-        return redirect('listing_detail', listing_id=listing.id)
+
+    # eSewa sends base64 encoded payload in ?data=
+    b64_data = request.GET.get("data")
+    if not b64_data:
+        messages.error(request, "No payment data received")
+        return redirect("listing_detail", listing_id=listing.id)
+
+    try:
+        decoded = base64.b64decode(b64_data).decode("utf-8")
+        data = json.loads(decoded)
+    except Exception as e:
+        messages.error(request, f"Payment response error: {e}")
+        return redirect("listing_detail", listing_id=listing.id)
+
+    # Check payment status from payload
+    if data.get("status") == "COMPLETE":
+        try:
+            # Create Payment record (prevent duplicates via signature uniqueness)
+            Payment.objects.create(
+                listing=listing,
+                sender=request.user,
+                amount=data.get("total_amount"),
+                provider="esewa",
+                signature=data.get("signature") or data.get("transaction_code"),  # fallback
+                payload=data,
+            )
+
+            # Mark listing as bought
+            listing.bought = True
+            listing.buyer = request.user
+            listing.save()
+
+            messages.success(request, "Payment successful!")
+        except Exception as e:
+            messages.warning(request, f"Payment already recorded or error: {e}")
+
     else:
-        messages.error(request, 'PAYMENT FAILED')
-        return redirect('add_listings')
+        messages.error(request, "Payment failed.")
+
+    return redirect("listing_detail", listing_id=listing.id)
 
 @login_required
 def add_listings(request):
 
-    listings = Listing.objects.all() 
-    listing_choices = Listing.Listing_Type.choices 
+    listings = Listing.objects.all()
+    listing_choices = Listing.Listing_Type.choices
 
     if request.method == 'POST' and 'add-listing' in request.POST:
         title = request.POST.get('title')
@@ -123,22 +147,6 @@ def user_signin(request):
 
     return render(request, 'signin.html')
 
-@login_required
-def user_listings(request):
-    listings = Listing.objects.filter(owner=request.user)
-    context = {'listings': listings}
-    return render(request, 'user_listings.html', context=context)
-
-@login_required
-def user_payments(request):
-    listings = Listing.objects.filter(buyer=request.user)
-    context = {'listings': listings}
-    return render(request, 'user_payments.html', context=context)
-
-@login_required
-def user_profile(request):
-    context = {'user': request.user}
-    return render(request, 'user_profile.html', context=context)  
 
 @login_required
 def user_signout(request):
@@ -146,3 +154,28 @@ def user_signout(request):
     messages.success(request, 'LOGGED OUT SUCCESSFULLY')
     return redirect('user_signin')
 
+@login_required
+def user_dashboard(request, section="profile"):
+    template_map = {
+        "profile": "user_dashboard/profile.html",
+        "listings": "user_dashboard/listings.html",
+        "rents": "user_dashboard/rents.html",
+        "payments": "user_dashboard/payments.html",
+    }
+
+    # fetch context dynamically
+    context = {}
+    if section == "profile":
+        context["user"] = request.user
+    elif section == "listings":
+        context["listings"] = Listing.objects.filter(owner=request.user)
+    elif section == "rents":
+        context["rents"] = Listing.objects.filter(buyer=request.user)
+    elif section == "payments":
+        context["payments"] = Payment.objects.filter(sender=request.user)
+
+    template = template_map.get(section, "user_dashboard/profile.html")
+    return render(request, "user_dashboard/base.html", {
+        "section_template": template,
+        **context,
+    })

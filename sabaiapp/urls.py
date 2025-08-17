@@ -9,7 +9,7 @@ urlpatterns = [
     path('signup/', views.user_signup, name='user_signup'),
     path('signin/', views.user_signin, name='user_signin'),
     path('signout/', views.user_signout, name='user_signout'),
-    path('user_listings/', views.user_listings, name='user_listings'),
-    path('user_payments/', views.user_payments, name='user_payments'),
-    path('user_profile/', views.user_profile, name='user_profile'),
+   path('user_dashboard/<str:section>/', views.user_dashboard, name='user_dashboard'),
+
+
 ]
