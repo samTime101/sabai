@@ -2,6 +2,7 @@
 
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -38,8 +39,7 @@
                         <ul class="dropdown-menu dropdown-menu-end">
                             <!-- TODO: WORK ON USER DASHBOARD -->
                             <!-- AAILE KO LAGI I HAVE USED <user_profile.html> -->
-                            {# <li><a class="dropdown-item" href="{% url 'user_dashboard' %}">Dashboard</a></li> #}
-                            <li><a class="dropdown-item" href="{% url 'user_profile' %}">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{% url 'user_dashboard' %}">Dashboard</a></li>
                             <li><a class="dropdown-item text-danger" href="{% url 'user_signout' %}">Sign out</a></li>
                         </ul>
                     </li>
@@ -100,33 +100,34 @@
         });
     </script>
 
-   <script>
-    const map = L.map('map').setView([0, 0], 2);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    <script>
+        const map = L.map('map').setView([0, 0], 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
 
-    const listings = [
-        {% for listing in listings %}
+        const listings = [
+            {% for listing in listings %}
         {
-            id: {{ listing.id }},
+            id: { { listing.id } },
             title: "{{ listing.title|escapejs }}",
-            description: "{{ listing.description|escapejs }}",
-            price: "{{ listing.price }}",
-            lat: {{ listing.location_latitude }},
-            lng: {{ listing.location_longitude }},
+                description: "{{ listing.description|escapejs }}",
+                    price: "{{ listing.price }}",
+                        lat: { { listing.location_latitude } },
+            lng: { { listing.location_longitude } },
             listing_type: "{{ listing.get_listing_type_display|escapejs }}",
-            owner_id: {{ listing.owner.id }},
-            buyer_id: {% if listing.buyer %}{{ listing.buyer.id }}{% else %}null{% endif %}
-        }{% if not forloop.last %},{% endif %}
+                owner_id: { { listing.owner.id } },
+            buyer_id: {% if listing.buyer %} { { listing.buyer.id } } {% else %} null{% endif %}
+        } {% if not forloop.last %}, {% endif %}
         {% endfor %}
     ];
 
-    listings.forEach(listing => {
-        let iconUrl;
+        listings.forEach(listing => {
+            let iconUrl;
 
-        if (listing.buyer_id === {{ user.id }}) {
+            if (listing.buyer_id === {{ user.id }
+        }) {
             iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png';
         } else if (listing.owner_id === {{ user.id }}) {
             iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png';
@@ -142,8 +143,8 @@
             popupAnchor: [1, -34],
             shadowSize: [41, 41]
         });
-        let ownerText = listing.owner_id === {{ user.id }} ? 'You' : 'Owner';
-        let boughtText = listing.buyer_id ? (listing.buyer_id === {{ user.id }} ? 'You' : 'You') : 'Not Bought';
+        let ownerText = listing.owner_id === {{ user.id }} ?'You' : 'Owner';
+        let boughtText = listing.buyer_id ? (listing.buyer_id === {{ user.id }} ?'You' : 'You') : 'Not Bought';
         const marker = L.marker([listing.lat, listing.lng], { icon }).addTo(map);
         marker.bindPopup(
             `<b>${listing.title}</b><br>
@@ -155,7 +156,7 @@
             <a href="/listing_detail/${listing.id}/">View Details</a>`
         );
     });
-</script>
+    </script>
 </body>
 
 </html>
