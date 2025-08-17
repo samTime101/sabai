@@ -50,7 +50,3 @@ class ListingImage(models.Model):
 
     def __str__(self):
         return f"{self.listing.id}"
-
-
-# RIDER CLASS TO DELIVER PEOPLE WHO BOUGHT TO THE ROOM
-# TODO
