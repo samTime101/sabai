@@ -138,7 +138,7 @@ def user_signin(request):
 
             if user is not None:
                 login(request, user)
-                messages.success(request, 'LOGIN SUCCESSFUL')
+                # messages.success(request, 'LOGIN SUCCESSFUL')
                 return redirect('listing_list')
             else:
                 messages.error(request, 'INVALID EMAIL OR PASSWORD.')
