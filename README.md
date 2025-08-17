@@ -1,8 +1,8 @@
 ## TODOs
-- [ ] Add bootstrap in `signup` and `signin`
+- [x] Add bootstrap in `signup` and `signin`
 - [ ] Dont allow listing on same co-ordinate
-- [ ] Page for lister listing all his listings
-- [ ] Page for renter with all his rentings
+- [x] Page for lister listing all his listings
+- [x] Page for renter with all his rentings
 - [ ] AI for scanning images and safety
 - [x] Add Esewa payment integration
 - [x] Login and Authentication
