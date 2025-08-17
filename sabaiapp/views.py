@@ -22,8 +22,9 @@ def payment_success(request,listing_id):
         listing.buyer = request.user
         listing.save()
         messages.success(request, 'PAYMENT SUCCESSFUL')
-        context = {'listing': listing, 'user': request.user}
-        return render(request,'listing_details.html', context)
+        # context = {'listing': listing, 'user': request.user}
+        # return render(request,'listing_details.html', context)
+        return redirect('listing_detail', listing_id=listing.id)
     else:
         messages.error(request, 'PAYMENT FAILED')
         return redirect('add_listings')
