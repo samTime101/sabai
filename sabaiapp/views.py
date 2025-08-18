@@ -187,20 +187,20 @@ def listing_list(request):
         if query in ['rooms', 'books']:
             listing_type = query
             listings = listings.filter(listing_type=listing_type)
-            messages.info(request, f'Filtered by type: {listing_type.title()}')
+            # messages.info(request, f'Filtered by type: {listing_type.title()}')
         else:
             listings = listings.filter(
                 Q(title__icontains=query) |
                 Q(description__icontains=query) |
                 Q(owner__username__icontains=query)
             )
-            messages.info(request, f'Search results for "{query}"')
+            # messages.info(request, f'Search results for "{query}"')
 
     type_filter = request.GET.get('type', '').lower()
     if type_filter in ['rooms', 'books']:
         listing_type = type_filter
         listings = listings.filter(listing_type=listing_type)
-        messages.info(request, f'Filtered by type: {listing_type.title()}')
+        # messages.info(request, f'Filtered by type: {listing_type.title()}')
 
     context = {
         'listings': listings,

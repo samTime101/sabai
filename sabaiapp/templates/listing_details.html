@@ -13,6 +13,23 @@
 
 <main>
     <div class="container">
+
+              <!-- TOAST -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 11">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="toast align-items-center text-bg-{{ message.tags }} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body">
+            {{ message }}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>
+
         <div class="row justify-content-center mb-4">
             <div class="col-12 col-md-8 col-lg-6">
                 <div class="card bg-gray-900 border-0 shadow-lg p-4 rounded-4">
@@ -133,6 +150,15 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         });
     }
+});
+</script>
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
+  var toastElList = [].slice.call(document.querySelectorAll('.toast'))
+  toastElList.forEach(function(toastEl) {
+    var toast = new bootstrap.Toast(toastEl)
+    toast.show()
+  })
 });
 </script>
 </html>

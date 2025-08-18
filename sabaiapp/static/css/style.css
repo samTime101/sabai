@@ -1,0 +1,12 @@
+
+@font-face {
+    font-family: 'NithyaRanjana';
+    src: url('../fonts/NithyaRanjanaDU-Regular.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+
+.sabai-head {
+    font-family: 'NithyaRanjana', sans-serif;
+}
