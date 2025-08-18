@@ -168,6 +168,8 @@ def user_dashboard(request, section="profile"):
         context["listings_count"] = Listing.objects.filter(owner=user).count()
         context["rents_count"] = Listing.objects.filter(buyer=user).count()
         context["payments_count"] = Payment.objects.filter(sender=user).count()
+        context["sold_listings_count"] = Listing.objects.filter(bought=True, owner=user).count()
+        context["bought_listings_count"] = Listing.objects.filter(buyer=user).count()
     elif section == "listings":
         context["listings"] = Listing.objects.filter(owner=request.user)
     elif section == "rents":
