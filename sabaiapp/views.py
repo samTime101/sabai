@@ -184,34 +184,37 @@ def user_dashboard(request, section="profile"):
 
 @login_required
 def listing_list(request):
-    listings = Listing.objects.all().order_by('-created_at') 
-    query = request.GET.get('search', '').strip().lower()  
+    listings = Listing.objects.all().order_by('-created_at')
+    query = request.GET.get('search', '').strip().lower()
     listing_type = ''
+    show_available = request.GET.get('available') == 'true'
 
     if query:
         if query in ['rooms', 'books']:
             listing_type = query
             listings = listings.filter(listing_type=listing_type)
-            # messages.info(request, f'Filtered by type: {listing_type.title()}')
         else:
             listings = listings.filter(
                 Q(title__icontains=query) |
                 Q(description__icontains=query) |
                 Q(owner__username__icontains=query)
             )
-            # messages.info(request, f'Search results for "{query}"')
 
     type_filter = request.GET.get('type', '').lower()
     if type_filter in ['rooms', 'books']:
         listing_type = type_filter
         listings = listings.filter(listing_type=listing_type)
-        # messages.info(request, f'Filtered by type: {listing_type.title()}')
+
+    if show_available:
+        
+        listings = listings.filter(bought=False).exclude(owner=request.user)
 
     context = {
         'listings': listings,
         'query': request.GET.get('search', ''),
         'listing_type': listing_type,
         'user': request.user,
+        'show_available': show_available,
     }
 
     return render(request, 'listing_list.html', context)
