@@ -18,11 +18,11 @@ class Listing(models.Model):
         ROOMS = 'rooms'
     location_latitude = models.FloatField()
     location_longitude = models.FloatField()
-    # MIN PRICE 50 , MAX PRICE 10k
+    # MIN PRICE 10 , MAX PRICE 10k
     price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        validators=[MinValueValidator(50), MaxValueValidator(10000)],
+        validators=[MinValueValidator(10), MaxValueValidator(10000)],
     )
     description = models.TextField()
     title = models.CharField(max_length=255)
