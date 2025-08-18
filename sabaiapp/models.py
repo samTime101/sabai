@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import models
 import uuid
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 # CODE FORMATTED ON AUGUST 17
 
@@ -17,7 +18,12 @@ class Listing(models.Model):
         ROOMS = 'rooms'
     location_latitude = models.FloatField()
     location_longitude = models.FloatField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    # MIN PRICE 50 , MAX PRICE 10k
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(50), MaxValueValidator(10000)],
+    )
     description = models.TextField()
     title = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
