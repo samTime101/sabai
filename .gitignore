@@ -44,3 +44,5 @@ pyvenv.cfg
 include/
 
 lib64/
+
+db.sqlite3
