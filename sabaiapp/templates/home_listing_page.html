@@ -87,6 +87,8 @@
                             <p class="text-success">Status: Owned by you</p>
                         {% elif listing.buyer == user %}
                             <p class="text-warning">Status: Bought by you</p>
+                        {% elif listing.bought %}
+                            <p class="text-danger">Status: Already bought</p>
                         {% else %}
                             <p class="text-info">Status: Available</p>
                         {% endif %}
@@ -147,12 +149,18 @@
     listings.forEach(listing => {
         let iconUrl;
 
-        if (listing.buyer_id === {{ user.id }}) {
+        // IF USER IS THE OWNER USE RED
+        // IF USER IS BUYER USE GREEN
+        // IF USER IS NOT BUYER BUT THE ITEM IS BOUGHT USE BLACK
+        // IF USER IS NOT BUYER AND ITEM IS NOT BOUGHT USE BLUE
+        if (listing.buyer_id === null) {
+            iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png';
+        } else if (listing.buyer_id === {{ user.id }}) {
             iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png';
         } else if (listing.owner_id === {{ user.id }}) {
             iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png';
         } else {
-            iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png';
+            iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-black.png';
         }
 
         const icon = L.icon({

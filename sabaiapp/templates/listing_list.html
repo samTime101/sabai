@@ -58,6 +58,8 @@
                             <p class="text-success">Status: Owned by you</p>
                         {% elif listing.buyer == user %}
                             <p class="text-warning">Status: Bought by you</p>
+                        {% elif listing.bought %}
+                            <p class="text-danger">Status: Already bought</p>
                         {% else %}
                             <p class="text-info">Status: Available</p>
                         {% endif %}
