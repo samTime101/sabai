@@ -24,12 +24,13 @@
                     <p class="mb-2"><strong>Phone Number:</strong> {{ listing.phone_number }}</p>
                     <p class="mb-2"><strong>Location:</strong> {{ listing.location_latitude }}, {{ listing.location_longitude }}</p>
                     <div class="d-flex justify-content-between mb-3">
-                        <a href="{% url 'listing_list' %}" class="btn btn-outline-light w-100 me-2 rounded-4"><i class="fa-solid fa-home"></i></a>
+                        <a href="{% url 'home_listing_page' %}" class="btn btn-outline-light w-100 me-2 rounded-4"><i class="fa-solid fa-home"></i></a>
                         <a id="redirect_maps" class="btn btn-outline-light w-100 ms-2 rounded-4"><i class="fa-solid fa-map"></i></a>
                     </div>
                     <!-- DONT ALLOW USER TO BUY THE LISTING LISTED BY THEMSELVES -->
                     {% if not listing.bought and listing.owner != user %}
                     <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST">
+                        {% csrf_token %}
                         <input type="hidden" id="amount" name="amount" value="{{ listing.price }}">
                         <input type="hidden" id="tax_amount" name="tax_amount" value="0">
                         <input type="hidden" id="total_amount" name="total_amount" value="{{ listing.price }}">

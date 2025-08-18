@@ -9,11 +9,9 @@ from django.contrib.auth import authenticate, login , logout
 from django.contrib.auth.decorators import login_required
 
 @csrf_exempt
-@login_required
 def payment_success(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
-    # eSewa sends base64 encoded payload in ?data=
     b64_data = request.GET.get("data")
     if not b64_data:
         messages.error(request, "No payment data received")
@@ -26,33 +24,31 @@ def payment_success(request, listing_id):
         messages.error(request, f"Payment response error: {e}")
         return redirect("listing_detail", listing_id=listing.id)
 
-    # Check payment status from payload
     if data.get("status") == "COMPLETE":
-        try:
-            # Create Payment record (prevent duplicates via signature uniqueness)
-            Payment.objects.create(
-                listing=listing,
-                sender=request.user,
-                amount=data.get("total_amount"),
-                provider="esewa",
-                signature=data.get("signature") or data.get("transaction_code"),  # fallback
-                payload=data,
-            )
+        if request.user.is_authenticated:
+            try:
+                Payment.objects.create(
+                    listing=listing,
+                    sender=request.user,
+                    amount=data.get("total_amount"),
+                    provider="esewa",
+                    signature=data.get("signature") or data.get("transaction_code"), 
+                    payload=data,
+                )
 
-            # Mark listing as bought
-            listing.bought = True
-            listing.buyer = request.user
-            listing.save()
+                listing.bought = True
+                listing.buyer = request.user
+                listing.save()
 
-            messages.success(request, "Payment successful!")
-        except Exception as e:
-            messages.warning(request, f"Payment already recorded or error: {e}")
-
+                messages.success(request, "Payment successful!")
+            except Exception as e:
+                messages.warning(request, f"Payment already recorded or error: {e}")
+        else:
+            messages.error(request, "Payment verification failed - please log in.")
     else:
         messages.error(request, "Payment failed.")
 
     return redirect("listing_detail", listing_id=listing.id)
-
 @login_required
 def add_listings(request):
 
@@ -95,10 +91,10 @@ def add_listings(request):
 
 
 @login_required
-def listing_list(request):
+def home_listing_page(request):
     listings = Listing.objects.all()
     context = {'listings': listings, 'user': request.user}
-    return render(request, 'listing_list.html', context=context)
+    return render(request, 'home_listing_page.html', context=context)
 
 @login_required
 def listing_detail(request, listing_id):
@@ -139,7 +135,7 @@ def user_signin(request):
             if user is not None:
                 login(request, user)
                 # messages.success(request, 'LOGIN SUCCESSFUL')
-                return redirect('listing_list')
+                return redirect('home_listing_page')
             else:
                 messages.error(request, 'INVALID EMAIL OR PASSWORD.')
         except User.DoesNotExist:
@@ -180,17 +176,21 @@ def user_dashboard(request, section="profile"):
         **context,
     })
 
+@login_required
+def listing_list(request):
+    listings = Listing.objects.all()
+    context = {'listings': listings, 'user': request.user}
 
-# TEMPORARY SOLUTION
-# @login_required
-# def user_profile(request):
-#     user = request.user
-#     owned_listings = Listing.objects.filter(owner=user)
-#     bought_listings = Listing.objects.filter(buyer=user)
+    # ALLOW USER TO SEARCH LISTINGS
+    if request.method == 'GET' and 'search' in request.GET:
+        query = request.GET.get('search')
+        if query:
+            listings = listings.filter(title__icontains=query) | listings.filter(description__icontains=query)
+            context['listings'] = listings
+            context['query'] = query
+            messages.info(request, f'Search results for "{query}"')
+        else:
+            messages.warning(request, 'Please enter a search term.')
 
-#     context = {
-#         'user': user,
-#         'owned_listings': owned_listings,
-#         'bought_listings': bought_listings,
-#     }
-#     return render(request, 'user_profile.html', context=context)
+
+    return render(request, 'listing_list.html', context=context)

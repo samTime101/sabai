@@ -22,7 +22,7 @@
         </div>
         <h2 class="fw-bold mt-3">{{ user.username }}</h2>
         <div class="d-flex justify-content-center gap-3 mt-3">
-          <a href="{% url 'listing_list' %}" class="btn btn-outline-light btn-sm px-4 rounded-pill">
+          <a href="{% url 'home_listing_page' %}" class="btn btn-outline-light btn-sm px-4 rounded-pill">
             <i class="fa-solid fa-home"></i> Home
           </a>
           <a href="{% url 'user_signout' %}" class="btn btn-danger btn-sm px-4 rounded-pill">
@@ -39,11 +39,6 @@
             <i class="fa-solid fa-user me-2"></i> Profile
           </a>
         </li>
-<!--         <li class="nav-item">
-          <a class="nav-link {% if section == 'rents' %}active{% endif %}" href="{% url 'user_dashboard' 'rents' %}">
-            <i class="fa-solid fa-key me-2"></i> My Rents
-          </a>
-        </li> -->
         <li class="nav-item">
           <a class="nav-link {% if section == 'listings' %}active{% endif %}"
             href="{% url 'user_dashboard' 'listings' %}">

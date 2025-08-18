@@ -10,7 +10,7 @@ class ListingAdmin(admin.ModelAdmin):
     list_display = (
         'id', 'title', 'owner', 'price', 'location_latitude', 'location_longitude',
         'phone_number', 'description', 'bought', 'buyer', 'listing_type',
-        'payment_enabled_users',  
+        'created_at',
     )
     inlines = [ListingImageInline]
 
