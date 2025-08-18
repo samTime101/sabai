@@ -3,80 +3,167 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Listings</title>
+    <title>All Listings - Sabai</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
-
 </head>
 <body class="bg-dark text-light">
 
-    <div class="container my-5">
-        <h1 class="fw-bold text-center mb-4">All Listings</h1>
-        <!-- HOME REDIRECT BUTTON -->
-         <div class="d-flex justify-content-center mb-4">
+    <nav class="navbar navbar-expand-lg border-bottom border-secondary sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{% url 'home_listing_page' %}">Sabai</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'add_listings' %}">
+                            <i class="fa-solid fa-plus"></i> Add Listing
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            <i class="fa-solid fa-user"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'user_dashboard' %}">Dashboard</a></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'user_signout' %}">Sign out</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-5">
+        <div class="text-center mb-4">
+            <h1 class="fw-bold">All Listings</h1>
+            <p class="text-muted">Browse through all available listings</p>
+        </div>
+
+        <div class="text-center mb-4">
             <a href="{% url 'home_listing_page' %}" class="btn btn-outline-light rounded-4">
-                <i class="fa-solid fa-home"></i>
+                <i class="fa-solid fa-home"></i> 
             </a>
         </div>
-        <!-- SEARCH FORM -->
-        <form method="GET" class="mb-4 d-flex justify-content-center">
-            <div class="input-group w-50">
-                <input type="text" name="search" class="form-control" placeholder="Search listings..." value="{{ query }}">
-                <button type="submit" class="btn btn-outline-light">Search</button>
-            </div>
-        </form>
 
-        <!-- LISTINGS GRID -->
-        <!-- LIMIT THE NUMBER OF LISTINGS TO DISPLAY -->
-         <!-- AAILE KO LAGI ONLY 6 BUT THE THIING IS USER CAN SEARCH -->
-        <div class="row g-3">
-        {% for listing in listings|slice:":6" %}
-            <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
-                <div class="card bg-dark text-white border-0 shadow-sm rounded-3 flex-fill">
-                    
-                    <div class="card-header bg-dark text-center rounded-top-3 py-1">
-                        <h6 class="card-title mb-0">{{ listing.title }}</h6>
+        <div class="card bg-dark border-0 shadow-lg rounded-4 mb-4">
+            <div class="card-body p-4">
+                <form method="GET" class="mb-0">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <div class="input-group">
+                                <input type="text" name="search" class="form-control" 
+                                       placeholder="Search for books, rooms, or anything..." value="{{ query }}">
+                                <button type="submit" class="btn btn-outline-light">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+                        </div>
                     </div>
-
-                    {% with listing.images.all|first as first_image %}
-                        {% if first_image %}
-                            <div class="overflow-hidden" style="height: 150px;">
-                                <img src="{{ first_image.image.url }}" alt="Listing Image" class="w-100 h-100 object-fit-cover">
-                            </div>
-                        {% else %}
-                            <div class="d-flex align-items-center justify-content-center bg-secondary" style="height: 150px;">
-                                <span class="text-muted">No image available</span>
-                            </div>
-                        {% endif %}
-                    {% endwith %}
-
-                    <div class="card-body d-flex flex-column p-2">
-                        <p class="card-text text-muted small mb-1">{{ listing.description|truncatewords:15 }}</p>
-                        <p class="mt-auto small"><strong>Price:</strong> {{ listing.price }}</p>
-                        <!-- STATUS  -->
-                        {% if listing.owner == user %}
-                            <p class="text-success">Status: Owned by you</p>
-                        {% elif listing.buyer == user %}
-                            <p class="text-warning">Status: Bought by you</p>
-                        {% elif listing.bought %}
-                            <p class="text-danger">Status: Already bought</p>
-                        {% else %}
-                            <p class="text-info">Status: Available</p>
-                        {% endif %}
-                        <a href="{% url 'listing_detail' listing.id %}" class="btn btn-outline-light btn-sm rounded-3 mt-1">
-                            View
+                    
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <button type="submit" name="type" value="books" 
+                                class="btn btn-outline-light {% if listing_type == 'books' %}active{% endif %}">
+                            <i class="fas fa-book me-1"></i>
+                        </button>
+                        <button type="submit" name="type" value="rooms" 
+                                class="btn btn-outline-light {% if listing_type == 'rooms' %}active{% endif %}">
+                            <i class="fas fa-bed me-1"></i>
+                        </button>
+                        <a href="{% url 'listing_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-undo me-1"></i>
                         </a>
                     </div>
-
-                </div>
+                </form>
             </div>
-        {% empty %}
-            <p class="text-center text-muted">No listings found.</p>
-        {% endfor %}
-</div>
+        </div>
 
+        {% if query or listing_type %}
+            <div class="text-center mb-4">
+                <p class="text-info">
+                    {% if query %}Results for "<strong>{{ query }}</strong>" {% endif %}
+                    {% if listing_type %} | Filtered by: <strong>{{ listing_type|title }}</strong>{% endif %}
+                </p>
+            </div>
+        {% endif %}
 
-    </div>
+        <div class="row">
+            {% for listing in listings|dictsortreversed:"created_at" %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card bg-dark border shadow-sm rounded-4 h-100">
+                        
+                        {% with listing.images.all|first as first_image %}
+                            {% if first_image %}
+                                <div class="overflow-hidden rounded-top-4" style="height: 200px;">
+                                    <img src="{{ first_image.image.url }}" alt="Listing Image" 
+                                         class="w-100 h-100 object-fit-cover">
+                                </div>
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center bg-secondary rounded-top-4" style="height: 200px;">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-image fa-2x mb-2 opacity-50"></i>
+                                        <p class="mb-0 small">No image available</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
+
+                        <div class="card-body">
+                            <h5 class="card-title">{{ listing.title }}</h5>
+                            <p class="card-text text-muted">{{ listing.description|truncatewords:15 }}</p>
+                            
+                            <p><strong>Price:</strong> <span class="text-success">{{ listing.price }}</span></p>
+                            
+                            {% if listing.owner == user %}
+                                <p class="text-danger small">
+                                    <i class="fas fa-crown me-1"></i>Status: Owned by you
+                                </p>
+                            {% elif listing.buyer == user %}
+                                <p class="text-success small">
+                                    <i class="fas fa-check-circle me-1"></i>Status: Bought by you
+                                </p>
+                            {% elif listing.bought %}
+                                <p class="text-secondary small">
+                                    <i class="fas fa-times-circle me-1"></i>Status: Someone else bought this
+                                </p>
+                            {% else %}
+                                <p class="text-info small">
+                                    <i class="fas fa-shopping-cart me-1"></i>Status: Available
+                                </p>
+                            {% endif %}
+                            
+                            <a href="{% url 'listing_detail' listing.id %}" 
+                               class="btn btn-outline-light btn-sm rounded-3">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-center text-muted py-5">
+                        <i class="fas fa-search fa-2x mb-3 d-block opacity-50"></i>
+                        No listings found.
+                        <br>
+                        <a href="{% url 'listing_list' %}" class="btn btn-outline-light mt-3">
+                            View All Listings
+                        </a>
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <footer class="text-light py-3 border-top border-secondary mt-5">
+        <div class="container text-center small">
+            &copy; 2025 <strong>2FA Systems</strong>. All rights reserved.
+        </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 </body>

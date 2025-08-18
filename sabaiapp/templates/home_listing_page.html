@@ -67,6 +67,7 @@
                 <i class="fa-solid fa-list"></i> View All Listings
             </a>
             <h2 class="fw-bold ">Recently Listed</h2>
+            <small class="text-muted">Top 3 recently added listings</small>
         </div>
 
 
@@ -74,24 +75,32 @@
         <!-- LISTINGS -->
         <!-- TODO: IF THOSANDS OF LISTINGS XA VANE WE SHALL LIMIT SHOWING THE LISTINGS -->
          <!-- SHOW ONLY LATEST 3 LISTINGS CREATED -->
-        
+        <!-- FOR NOW ONLY SHOW TOP 3 -->
         <div class="row">
-            {% for listing in listings|slice:":3" %}
+            {% for listing in listings|dictsortreversed:"created_at"|slice:":3" %}
             <div class="col-md-6 col-lg-4 mb-4">
                 <div class="card bg-dark border shadow-sm rounded-4 h-100">
                     <div class="card-body">
                         <h5 class="card-title">{{ listing.title }}</h5>
                         <p class="card-text text-muted">{{ listing.description|truncatechars:100 }}</p>
                         <!-- STATUS -->
-                        {% if listing.owner == user %}
-                            <p class="text-success">Status: Owned by you</p>
-                        {% elif listing.buyer == user %}
-                            <p class="text-warning">Status: Bought by you</p>
-                        {% elif listing.bought %}
-                            <p class="text-danger">Status: Already bought</p>
-                        {% else %}
-                            <p class="text-info">Status: Available</p>
-                        {% endif %}
+                            {% if listing.owner == user %}
+                                <p class="text-danger small">
+                                    <i class="fas fa-crown me-1"></i>Status: Owned by you
+                                </p>
+                            {% elif listing.buyer == user %}
+                                <p class="text-success small">
+                                    <i class="fas fa-check-circle me-1"></i>Status: Bought by you
+                                </p>
+                            {% elif listing.bought %}
+                                <p class="text-secondary small">
+                                    <i class="fas fa-times-circle me-1"></i>Status: Someone else bought this
+                                </p>
+                            {% else %}
+                                <p class="text-info small">
+                                    <i class="fas fa-shopping-cart me-1"></i>Status: Available
+                                </p>
+                            {% endif %}
                         <p><strong>Price:</strong> {{ listing.price }}</p>
                         <a href="{% url 'listing_detail' listing.id %}" class="btn btn-outline-light btn-sm rounded-3">
                             View Details

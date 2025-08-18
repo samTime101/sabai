@@ -7,6 +7,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login , logout
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 
 @csrf_exempt
 def payment_success(request, listing_id):
@@ -178,19 +179,34 @@ def user_dashboard(request, section="profile"):
 
 @login_required
 def listing_list(request):
-    listings = Listing.objects.all()
-    context = {'listings': listings, 'user': request.user}
+    listings = Listing.objects.all().order_by('-created_at') 
+    query = request.GET.get('search', '').strip().lower()  
+    listing_type = ''
 
-    # ALLOW USER TO SEARCH LISTINGS
-    if request.method == 'GET' and 'search' in request.GET:
-        query = request.GET.get('search')
-        if query:
-            listings = listings.filter(title__icontains=query) | listings.filter(description__icontains=query)
-            context['listings'] = listings
-            context['query'] = query
-            messages.info(request, f'Search results for "{query}"')
+    if query:
+        if query in ['rooms', 'books']:
+            listing_type = query
+            listings = listings.filter(listing_type=listing_type)
+            messages.info(request, f'Filtered by type: {listing_type.title()}')
         else:
-            messages.warning(request, 'Please enter a search term.')
+            listings = listings.filter(
+                Q(title__icontains=query) |
+                Q(description__icontains=query) |
+                Q(owner__username__icontains=query)
+            )
+            messages.info(request, f'Search results for "{query}"')
 
+    type_filter = request.GET.get('type', '').lower()
+    if type_filter in ['rooms', 'books']:
+        listing_type = type_filter
+        listings = listings.filter(listing_type=listing_type)
+        messages.info(request, f'Filtered by type: {listing_type.title()}')
 
-    return render(request, 'listing_list.html', context=context)
+    context = {
+        'listings': listings,
+        'query': request.GET.get('search', ''),
+        'listing_type': listing_type,
+        'user': request.user,
+    }
+
+    return render(request, 'listing_list.html', context)
