@@ -160,10 +160,14 @@ def user_dashboard(request, section="profile"):
         "payments": "user_dashboard/payments.html",
     }
 
-    # fetch context dynamically
     context = {}
+
     if section == "profile":
-        context["user"] = request.user
+        user = request.user
+        context["user"] = user
+        context["listings_count"] = Listing.objects.filter(owner=user).count()
+        context["rents_count"] = Listing.objects.filter(buyer=user).count()
+        context["payments_count"] = Payment.objects.filter(sender=user).count()
     elif section == "listings":
         context["listings"] = Listing.objects.filter(owner=request.user)
     elif section == "rents":
@@ -174,6 +178,7 @@ def user_dashboard(request, section="profile"):
     template = template_map.get(section, "user_dashboard/profile.html")
     return render(request, "user_dashboard/base.html", {
         "section_template": template,
+        "section": section,
         **context,
     })
 
