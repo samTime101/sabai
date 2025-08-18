@@ -1,0 +1,50 @@
+
+/* --------------------_CREDIT https://laracasts.com/discuss/channels/design/dark-mode-for-filepond */
+
+
+/* Default light theme styles */
+.filepond--panel-root {
+    background-color: #eee;
+    border:1.3px dashed grey;
+    /* ... other styles ... */
+}
+
+/* ... other default light theme styles ... */
+
+/* Dark theme styles */
+ .filepond--panel-root {
+    background-color: #333; /* Dark background for the panel */
+    /* ... other dark styles ... */
+}
+
+ .filepond--drop-label {
+    color: #ddd; /* Lighter text color for dark mode */
+}
+
+ .filepond--label-action {
+    text-decoration-color: #ccc; /* Lighter underline color for "Browse" button */
+}
+
+ .filepond--item-panel {
+    background-color: #444; /* Dark background for file items */
+}
+
+ .filepond--drip-blob {
+    background-color: #555; /* Dark background for the drop circle */
+}
+
+ .filepond--file-action-button {
+    background-color: rgba(255, 255, 255, 0.5); /* Lighter background for action buttons */
+    color: black; /* Dark text/icon color for action buttons */
+}
+
+/* ... other dark theme styles ... */
+
+/* You can also customize the colors for error and success states in dark mode */
+ [data-filepond-item-state*='error'] .filepond--item-panel {
+    background-color: #ff5555; /* Darker red for errors */
+}
+
+ [data-filepond-item-state='processing-complete'] .filepond--item-panel {
+    background-color: #55ff55; /* Darker green for success */
+}
