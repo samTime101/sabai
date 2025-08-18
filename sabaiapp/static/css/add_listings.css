@@ -1,18 +1,19 @@
 
+/* --------------------_CREDIT https://laracasts.com/discuss/channels/design/dark-mode-for-filepond */
 
 
+/* Default light theme styles */
+.filepond--panel-root {
+    background-color: #eee;
+    border:1.3px dashed grey;
+    /* ... other styles ... */
+}
 
-
-/* CREDIT https://laracasts.com/discuss/channels/design/dark-mode-for-filepond */
-
-
-
-
+/* ... other default light theme styles ... */
 
 /* Dark theme styles */
  .filepond--panel-root {
     background-color: #333; /* Dark background for the panel */
-    border:1.3px dashed grey;
     /* ... other dark styles ... */
 }
 
@@ -32,7 +33,7 @@
     background-color: #555; /* Dark background for the drop circle */
 }
 
-.filepond--file-action-button {
+ .filepond--file-action-button {
     background-color: rgba(255, 255, 255, 0.5); /* Lighter background for action buttons */
     color: black; /* Dark text/icon color for action buttons */
 }
