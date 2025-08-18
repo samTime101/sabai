@@ -86,6 +86,7 @@ def add_listings(request):
             ListingImage.objects.create(listing=listing, image=image)
 
         messages.success(request, 'LISTING ADDED SUCCESSFULLY')
+        return redirect('add_listings')
 
     context = {'listings': listings, 'listing_choices': listing_choices}
     return render(request, 'add_listings.html', context=context)
