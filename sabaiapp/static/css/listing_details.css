@@ -1,0 +1,12 @@
+.card {
+    max-height: none;
+}
+
+#leaflet-map {
+    height: 300px; 
+    width: 100%;
+}
+
+.leaflet-right {
+    color: #000000;
+}

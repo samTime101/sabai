@@ -1,51 +1,110 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ listing.title }} - Sabai</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/listing_details.css' %}">
 </head>
-<body class="bg-dark text-light py-5">
 
-<main>
-    <div class="container">
+<body class="bg-dark text-light">
 
-              <!-- TOAST -->
-<div class="position-fixed top-0 end-0 p-3" style="z-index: 11">
-  {% if messages %}
-    {% for message in messages %}
-      <div class="toast align-items-center text-bg-{{ message.tags }} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-          <div class="toast-body">
-            {{ message }}
-          </div>
-          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    <!--  TOAST -->
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1100">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="toast align-items-center text-bg-{{ message.tags }} border-0 mb-2" role="alert"
+            aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">{{ message }}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
         </div>
-      </div>
-    {% endfor %}
-  {% endif %}
-</div>
+        {% endfor %}
+        {% endif %}
+    </div>
 
-        <div class="row justify-content-center mb-4">
-            <div class="col-12 col-md-8 col-lg-6">
-                <div class="card bg-gray-900 border-0 shadow-lg p-4 rounded-4">
-                    <h1 class="text-white fw-bold text-center mb-3">{{ listing.title }}</h1>
+    <main class="container my-4">
+        <div class="text-center mb-4">
+            <h1 class="display-5 fw-bold">{{ listing.title }}</h1>
+            <p class="text-secondary sabai-head">सबै details for the listing.</p>
+        </div>
+
+        <div class="row g-4 d-flex align-items-stretch">
+            <!-- LEFT COLUMN -->
+            <div class="col-lg-6 d-flex flex-column">
+                <div class="d-flex justify-content-start mb-3">
+                    <a href="{% url 'home_listing_page' %}" class="btn btn-outline-secondary rounded-pill px-4 me-2">
+                        <i class="fa-solid fa-arrow-left me-2"></i>Back to Home
+                    </a>
+                </div>
+
+                <h4 class="mb-3">Listing Details</h4>
+                <div class="card bg-body-tertiary border-0 shadow-sm rounded-4 p-4 mb-3">
                     <p class="mb-2"><strong>Type:</strong> {{ listing.get_listing_type_display }}</p>
-                    <p class="mb-2"><strong>Description:</strong> {{ listing.description }}</p>
-                    <p class="mb-2"><strong>Price: NRS</strong> {{ listing.price }}</p>
-                    <p class="mb-2"><strong>Owner:</strong> {{ listing.owner }}</p>
-                    <p class="mb-2"><strong>Phone Number:</strong> {{ listing.phone_number }}</p>
-                    <p class="mb-2"><strong>Location:</strong> {{ listing.location_latitude }}, {{ listing.location_longitude }}</p>
-                    <div class="d-flex justify-content-between mb-3">
-                        <a href="{% url 'home_listing_page' %}" class="btn btn-outline-light w-100 me-2 rounded-4"><i class="fa-solid fa-home"></i></a>
-                        <a id="redirect_maps" class="btn btn-outline-light w-100 ms-2 rounded-4"><i class="fa-solid fa-map"></i></a>
+                    <p class="mb-3"><strong>Owner:</strong> {{ listing.owner }}</p>
+                    <hr>
+                    <p class="mb-2"><strong>Description:</strong></p>
+                    <p class="text-secondary mb-3">{{ listing.description }}</p>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <p class="mb-0"><strong>Price:</strong> NRS {{ listing.price }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-0"><strong>Phone:</strong> {{ listing.phone_number }}</p>
+                        </div>
                     </div>
-                    <!-- DONT ALLOW USER TO BUY THE LISTING LISTED BY THEMSELVES -->
-                    {% if not listing.bought and listing.owner != user %}
+                </div>
+
+                <h4 class="mb-3">Listing Images</h4>
+                <div class="card bg-body-tertiary border-0 shadow-sm rounded-4 p-4 mb-3">
+                    {% if listing.images.all %}
+                    <div id="listingCarousel" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner rounded-3 overflow-hidden" style="height: 300px;">
+                            {% for image in listing.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" class="d-block w-100 h-100" style="object-fit: cover;" alt="Listing Image">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#listingCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#listingCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-secondary">No images available for this listing.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col-lg-6 d-flex flex-column">
+                <h4 class="mb-3">Location</h4>
+                <div class="card bg-body-tertiary shadow-sm rounded-4 mb-3 d-flex flex-column p-3">
+                    <div id="leaflet-map" class="mb-3" style="border-radius: 0.5rem;"></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" value="{{ listing.location_latitude }}" readonly placeholder="Latitude">
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" value="{{ listing.location_longitude }}" readonly placeholder="Longitude">
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
                     <form action="https://rc-epay.esewa.com.np/api/epay/main/v2/form" method="POST">
                         {% csrf_token %}
                         <input type="hidden" id="amount" name="amount" value="{{ listing.price }}">
@@ -59,106 +118,161 @@
                         <input type="hidden" id="failure_url" name="failure_url" value="http://127.0.0.1:8000/">
                         <input type="hidden" id="signed_field_names" name="signed_field_names" value="total_amount,transaction_uuid,product_code">
                         <input type="hidden" id="signature" name="signature" value="">
-                        <button type="submit" class="btn btn-success w-100 rounded-4 mb-3">Pay with eSewa</button>
+                        <button type="submit" class="btn btn-success w-100 rounded-4 mb-3" id="payBtn">Pay with eSewa</button>
                     </form>
-                    {% elif listing.owner == user %}
-                        <p class="text-danger text-center mb-3">You cant buy your own listing</p>
-                    {% endif %}
-                    {% if listing.bought and listing.buyer == user %}
-                        <p class="text-success text-center mb-3">You have already bought this listing.</p>
-                    {% endif %}
-                    {% if listing.bought and listing.buyer != user %}
-                        <p class="text-danger text-center mb-3">This listing has already been bought by someone else.</p>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <div class="row justify-content-center">
-            <div class="col-12 col-md-8 col-lg-6">
-                <div class="card bg-gray-900 border-0 shadow-lg p-4 rounded-4">
-                    <h3 class="text-white fw-bold text-center mb-3">Listing Images</h3>
-                    <div class="d-flex flex-wrap justify-content-center gap-3">
-                        {% for image in listing.images.all %}
-                            <img src="{{ image.image.url }}" alt="Listing Image" class="img-fluid rounded-4" style="max-width: 45%; height: auto;">
-                        {% empty %}
-                            <p class="text-center">No images available for this listing.</p>
-                        {% endfor %}
+                        <a id="redirect_maps" class="btn btn-outline-light btn-lg rounded-pill">
+                            <i class="fa-solid fa-map-location-dot me-2"></i>Get Directions
+                        </a>
                     </div>
                 </div>
             </div>
+
         </div>
+    </main>
 
-    </div>
-</main>
+    <footer class="py-3 mt-4 border-top border-secondary-subtle">
+        <div class="container text-center text-secondary">
+            <p class="mb-1">&copy; 2025 <strong>2FA Systems</strong>. All rights reserved.</p>
+        </div>
+    </footer>
 
-<footer class="bg-dark text-light py-4 mt-5 border-top border-secondary">
-    <div class="container text-center">
-        <p class="mb-1">&copy; 2025 <strong>2FA Systems</strong>. All rights reserved.</p>
-    </div>
-</footer>
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
 
-</body>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"></script>
-
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    // RANDOM UUID FOR EACH TRANSACTION
-    const txnId = "TXN" + Math.floor(Math.random() * 1000000000);
-
-    const transactionInput = document.getElementById("transaction_uuid");
-    const totalAmountInput = document.getElementById("total_amount");
-    const productCodeInput = document.getElementById("product_code");
-    const signatureInput = document.getElementById("signature");
-
-    if (transactionInput && totalAmountInput && productCodeInput && signatureInput) {
-        transactionInput.value = txnId;
-
-        const totalAmount = totalAmountInput.value;
-        const productCode = productCodeInput.value;
-
-        // ORDER MATTERS
-        const signedString = `total_amount=${totalAmount},transaction_uuid=${txnId},product_code=${productCode}`;
-
-        // SECRET KEY FROM TEST CREDENTIALS
-        const secret = "8gBm/:&EnhH.1/q";
-
-        // HMAC-SHA256 ENCODED IN BASE 64
-        const hash = CryptoJS.HmacSHA256(signedString, secret);
-        signatureInput.value = CryptoJS.enc.Base64.stringify(hash);
-    } else {
-        console.error("ESEWA FORM DISABLED!");
-    }
-
-    // GOOGLE MAPS BUTTON
-    const redirectBtn = document.getElementById("redirect_maps");
-    if (redirectBtn && navigator.geolocation) {
-        redirectBtn.addEventListener("click", function() {
-            navigator.geolocation.getCurrentPosition(function(position) {
-                const userLatitude = position.coords.latitude;
-                const userLongitude = position.coords.longitude;
-                const listingLatitude = "{{ listing.location_latitude }}";
-                const listingLongitude = "{{ listing.location_longitude }}";
-                const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${listingLatitude},${listingLongitude}&origin=${userLatitude},${userLongitude}`;
-                window.open(mapsUrl, "_blank");
-            }, function(error) {
-                console.error("Error getting location: ", error);
-                alert("Unable to retrieve your location. Please enable location services.");
+    <script>
+        // SHOW TOASTS
+        document.addEventListener('DOMContentLoaded', function () {
+            var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+            toastElList.forEach(function (toastEl) {
+                var toast = new bootstrap.Toast(toastEl);
+                toast.show();
             });
         });
-    }
+
+        // LEAFLET MAP WITH ROUTING
+    document.addEventListener("DOMContentLoaded", function () {
+    const listingLat = parseFloat("{{ listing.location_latitude }}");
+    const listingLng = parseFloat("{{ listing.location_longitude }}");
+
+    const map = L.map('leaflet-map').setView([listingLat, listingLng], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // GREEN ICON TO DESTINATION
+        const greenIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (position) {
+                const userLat = position.coords.latitude;
+                const userLng = position.coords.longitude;
+
+                L.Routing.control({
+                    waypoints: [
+                        L.latLng(userLat, userLng),
+                        L.latLng(listingLat, listingLng)
+                    ],
+                    routeWhileDragging: false,
+                    draggableWaypoints: false,
+                    addWaypoints: false
+                }).addTo(map);
+
+                L.marker([listingLat, listingLng], { icon: greenIcon }).addTo(map).bindPopup("Destination").openPopup();
+                L.marker([userLat, userLng]).addTo(map).bindPopup("Your Location").openPopup();
+            }, function () {
+                L.marker([listingLat, listingLng], { icon: greenIcon }).addTo(map).bindPopup("Destination").openPopup();
+            });
+        } else {
+            L.marker([listingLat, listingLng], { icon: greenIcon }).addTo(map).bindPopup("Destination").openPopup();
+        }
+    });
+
+
+        // ESEWA SIGNATURE
+        document.addEventListener("DOMContentLoaded", function () {
+            const txnId = "TXN" + Math.floor(Math.random() * 1000000000);
+            const transactionInput = document.getElementById("transaction_uuid");
+            const totalAmountInput = document.getElementById("total_amount");
+            const productCodeInput = document.getElementById("product_code");
+            const signatureInput = document.getElementById("signature");
+
+            if (transactionInput && totalAmountInput && productCodeInput && signatureInput) {
+                transactionInput.value = txnId;
+                const totalAmount = totalAmountInput.value;
+                const productCode = productCodeInput.value;
+                const signedString = `total_amount=${totalAmount},transaction_uuid=${txnId},product_code=${productCode}`;
+                const secret = "8gBm/:&EnhH.1/q";
+                const hash = CryptoJS.HmacSHA256(signedString, secret);
+                signatureInput.value = CryptoJS.enc.Base64.stringify(hash);
+            }
+        });
+
+        // GOOGLE MAPS REDIRECT
+        document.getElementById("redirect_maps").addEventListener("click", function () {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    const userLatitude = position.coords.latitude;
+                    const userLongitude = position.coords.longitude;
+                    const listingLatitude = "{{ listing.location_latitude }}";
+                    const listingLongitude = "{{ listing.location_longitude }}";
+                    const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLatitude},${userLongitude}&destination=${listingLatitude},${listingLongitude}`;
+                    window.open(mapsUrl, "_blank");
+                }, function() {
+                    alert('Could not retrieve your location to provide directions.');
+                });
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        });
+
+        // PAY BUTTON POPOVER
+        document.addEventListener("DOMContentLoaded", function() {
+            const payBtn = document.getElementById("payBtn");
+            let popoverMessage = "";
+
+            {% if listing.owner == user %}
+                popoverMessage = "You cannot buy your own listing.";
+            {% elif listing.bought and listing.buyer == user %}
+                popoverMessage = "You have already purchased this listing.";
+            {% elif listing.bought and listing.buyer != user %}
+                popoverMessage = "This listing has already been sold.";
+            {% endif %}
+
+            if (popoverMessage) {
+                new bootstrap.Popover(payBtn, {
+                    content: popoverMessage,
+                    placement: "top",
+                    trigger: "focus"
+                });
+            }
+            // FORM DISABLE GARERA POP OVER MESSAGE DEKO
+            // IF YOU WANT TO DISABLE BUTTON CLICKING 
+            // MATHI PAYBUTTON LAI DIS ABLED GARDEU AND YO MUNI KO CODE LAI COMMENT GARDEU
+            // PAYBUTTON DISABLE GARDA POP UP MESSAGE JADAINA TESAILE MAILE CHAI
+            // FORM SUBMISSION DISABLED GAREKO
+            const form = payBtn.closest('form');
+            payBtn.addEventListener('click', function(e) {
+            if (popoverMessage) {
+                e.preventDefault(); 
+                payBtn.focus();
+            }
 });
-</script>
-  <script>
-document.addEventListener('DOMContentLoaded', function () {
-  var toastElList = [].slice.call(document.querySelectorAll('.toast'))
-  toastElList.forEach(function(toastEl) {
-    var toast = new bootstrap.Toast(toastEl)
-    toast.show()
-  })
-});
-</script>
+
+        });
+    </script>
+</body>
+
 </html>
