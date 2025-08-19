@@ -8,8 +8,11 @@
             <th>Title</th>
             <th>Price</th>
             <th>Type</th>
-            <th>Status</th>
-            <th>Action</th>
+            <th>user paid?</th>
+            <th>Delete</th>
+            <th>user received?</th>
+            <th>delivery confirmation</th>
+            <th>sold</th>
         </tr>
     </thead>
     <tbody>
@@ -23,13 +26,16 @@
             </td>
             <td>Rs {{ listing.price }}</td>
             <td>{{ listing.get_listing_type_display }}</td>
-            <td>
-                {% if listing.bought %}
-                    <span class="badge bg-success">Sold</span>
-                {% else %}
-                    <span class="badge bg-danger">Unsold</span>
-                {% endif %}
-            </td>
+<td>
+    {% if listing.verified_payment %}
+        <span class="badge bg-success">Paid</span>
+    {% else %}
+        <span class="badge bg-danger">Not Paid</span>
+    {% endif %}
+</td>
+
+
+
             <td>
                 {% if not listing.bought %}
                     <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ listing.id }}">
@@ -62,6 +68,61 @@
                     <span class="text-muted">Cannot delete sold listing</span>
                 {% endif %}
             </td>
+<td>
+    {% if listing.buyer %}
+        {% if listing.received %}
+            <span class="badge bg-success">Confirmed</span>
+        {% else %}
+            <span class="badge bg-warning">Pending</span>
+        {% endif %}
+    {% else %}
+        <span class="badge bg-secondary">Not Sold</span>
+    {% endif %}
+</td>
+<!-- DELIVERY CONFIRMATION  -->
+<td>
+    {% if listing.bought %}
+        {% if not listing.delivered %}
+            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#confirmDeliveryModal{{ listing.id }}">
+                Mark Delivered
+            </button>
+
+            <div class="modal fade" id="confirmDeliveryModal{{ listing.id }}" tabindex="-1" aria-labelledby="confirmDeliveryModalLabel{{ listing.id }}" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content bg-dark text-light">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirmDeliveryModalLabel{{ listing.id }}">Confirm Delivery</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you have delivered <strong>{{ listing.title }}</strong> to the buyer?
+                        </div>
+                        <div class="modal-footer">
+                            <form method="POST" action="{% url 'confirm_delivery' listing.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">Yes, Delivered</button>
+                            </form>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <span class="badge bg-success">Delivered</span>
+        {% endif %}
+    {% else %}
+        <span class="badge bg-secondary">N/A</span>
+    {% endif %}
+</td>
+<td>
+    <!-- ONLY SOLD IF SELLER DELIVERS , USER CONFIRMS AND PAYMENT RECEIVED  -->
+    {% if listing.bought and listing.delivered and listing.received %}
+        <span class="badge bg-success">Sold</span>
+    {% else %}
+        <span class="badge bg-secondary">Not Sold</span>
+    {% endif %}
+</td>
+
 
         </tr>
         {% endfor %}

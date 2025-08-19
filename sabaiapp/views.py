@@ -9,6 +9,8 @@ from django.contrib.auth import authenticate, login , logout
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.utils import timezone
+from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 
 @csrf_exempt
 def payment_success(request, listing_id):
@@ -26,34 +28,37 @@ def payment_success(request, listing_id):
         messages.error(request, f"Payment response error: {e}")
         return redirect("listing_detail", listing_id=listing.id)
 
-    if data.get("status") == "COMPLETE":
-        if request.user.is_authenticated:
-            try:
-                Payment.objects.create(
-                    listing=listing,
-                    sender=request.user,
-                    amount=data.get("total_amount"),
-                    provider="esewa",
-                    signature=data.get("signature") or data.get("transaction_code"), 
-                    payload=data,
-                )
+    if request.user.is_authenticated:
+        try:
+            status = Payment.PaymentStatus.VERIFIED if data.get("status") == "COMPLETE" else Payment.PaymentStatus.FAILED
 
+            payment = Payment.objects.create(
+                listing=listing,
+                sender=request.user,
+                amount=data.get("total_amount"),
+                provider="esewa",
+                signature=data.get("signature") or data.get("transaction_code"),
+                payload=data,
+                status=status,
+            )
+
+            if status == Payment.PaymentStatus.VERIFIED:
                 listing.bought = True
                 listing.buyer = request.user
                 listing.save()
+                messages.success(request, "Payment successful and verified!")
+            else:
+                messages.error(request, "Payment failed.")
 
-                messages.success(request, "Payment successful!")
-            except Exception as e:
-                messages.warning(request, f"Payment already recorded or error: {e}")
-        else:
-            messages.error(request, "Payment verification failed - please log in.")
+        except Exception as e:
+            messages.warning(request, f"Payment already recorded or error: {e}")
     else:
-        messages.error(request, "Payment failed.")
+        messages.error(request, "Payment verification failed - please log in.")
 
     return redirect("listing_detail", listing_id=listing.id)
+
 @login_required
 def add_listings(request):
-
     listings = Listing.objects.all()
     listing_choices = Listing.Listing_Type.choices
 
@@ -82,8 +87,7 @@ def add_listings(request):
             description=description
         )
 
-        listing_images = request.FILES.getlist('listing_image')
-        for image in listing_images:
+        for image in request.FILES.getlist('listing_image'):
             ListingImage.objects.create(listing=listing, image=image)
 
         messages.success(request, 'LISTING ADDED SUCCESSFULLY')
@@ -91,7 +95,6 @@ def add_listings(request):
 
     context = {'listings': listings, 'listing_choices': listing_choices}
     return render(request, 'add_listings.html', context=context)
-
 
 @login_required
 def home_listing_page(request):
@@ -163,38 +166,47 @@ def user_dashboard(request, section="profile"):
     }
 
     context = {}
+    user = request.user
 
     if section == "profile":
-        user = request.user
-        context["user"] = user
-        context["listings_count"] = Listing.objects.filter(owner=user , deleted=False).count()
-        context["rents_count"] = Listing.objects.filter(buyer=user, deleted=False).count()
-        context["payments_count"] = Payment.objects.filter(sender=user).count()
-        context["sold_listings_count"] = Listing.objects.filter(bought=True, owner=user, deleted=False).count()
-        context["bought_listings_count"] = Listing.objects.filter(buyer=user, deleted=False).count()
-    elif section == "listings":
-        context["listings"] = Listing.objects.filter(owner=request.user, deleted=False).order_by('-created_at')
-    elif section == "payments":
-        context["payments"] = Payment.objects.filter(sender=request.user).order_by('-created_at')
+        context.update({
+            "user": user,
+            "listings_count": Listing.objects.filter(owner=user, deleted=False).count(),
+            "payments_count": Payment.objects.filter(sender=user, status=Payment.PaymentStatus.VERIFIED).count(),
+            "sold_listings_count": Listing.objects.filter(owner=user, bought=True, delivered=True, received=True, deleted=False).count(),
+            "bought_listings_count": Listing.objects.filter(buyer=user, deleted=False, received=True).count(),
+        })
 
-    template = template_map.get(section, "user_dashboard/profile.html")
+    elif section == "listings":
+        listings = Listing.objects.filter(owner=user, deleted=False).order_by('-created_at')
+        for listing in listings:
+            verified_payment = listing.payments.filter(status=Payment.PaymentStatus.VERIFIED).exists()
+            listing.verified_payment = verified_payment is not None
+        context["listings"] = listings
+
+    elif section == "payments":
+        context["payments"] = Payment.objects.filter(sender=user).order_by('-created_at')
+
+    template = template_map.get(section, template_map["profile"])
     return render(request, "user_dashboard/base.html", {
         "section_template": template,
         "section": section,
         **context,
     })
 
+
 @login_required
 def listing_list(request):
     listings = Listing.objects.filter(deleted=False).order_by('-created_at')
-    query = request.GET.get('search', '').strip().lower()
-    listing_type = ''
-    # show_available = request.GET.get('available') == 'true'
+    query = request.GET.get('search', '').strip()
+    listing_type = request.GET.get('type', '').lower()
+
+    if listing_type in ['rooms', 'books']:
+        listings = listings.filter(listing_type=listing_type)
 
     if query:
-        if query in ['rooms', 'books']:
-            listing_type = query
-            listings = listings.filter(listing_type=listing_type)
+        if query.lower() in ['rooms', 'books']:
+            listings = listings.filter(listing_type=query.lower())
         else:
             listings = listings.filter(
                 Q(title__icontains=query) |
@@ -202,38 +214,57 @@ def listing_list(request):
                 Q(owner__username__icontains=query)
             )
 
-    type_filter = request.GET.get('type', '').lower()
-    if type_filter in ['rooms', 'books']:
-        listing_type = type_filter
-        listings = listings.filter(listing_type=listing_type)
-
-    # if show_available:
-        
-    #     listings = listings.filter(bought=False).exclude(owner=request.user)
-
     context = {
         'listings': listings,
-        'query': request.GET.get('search', ''),
+        'query': query,
         'listing_type': listing_type,
         'user': request.user,
-        # 'show_available': show_available,
     }
-
     return render(request, 'listing_list.html', context)
 
 
+
 @login_required
+@require_POST
 def delete_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id, owner=request.user)
+    listing.deleted = True
+    listing.deleted_at = timezone.now()
+    listing.save()
+    messages.success(request, "Listing deleted successfully.")
+    return redirect('user_dashboard', section='listings')
 
-    # ONLY OWNER CAN DELETE THE LISTING
-    if listing.owner != request.user:
-        messages.error(request, "You do not have permission to delete this listing.")
-        return redirect('listing_detail', listing_id=listing.id)
-    if request.method == 'POST':
-        listing.deleted = True
-        listing.deleted_at = timezone.now()
+
+@login_required
+@require_POST
+def confirm_received_listing(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id, deleted=False, bought=True)
+    if listing.buyer != request.user:
+        return HttpResponseForbidden("You are not allowed to confirm this delivery.")
+
+    if not listing.received:
+        listing.received = True
+        listing.received_at = timezone.now()
         listing.save()
-        messages.success(request, "Listing deleted successfully.")
-        return redirect('user_dashboard', section='listings')
-    return redirect('home_listing_page')
+        payment = listing.payments.filter(status=Payment.PaymentStatus.VERIFIED).first()
+        if payment:
+            payment.status = Payment.PaymentStatus.RELEASED
+            payment.save()
+        messages.success(request, f"You have confirmed receiving '{listing.title}'.")
+
+    return redirect('user_dashboard', section='payments')
+
+@login_required
+@require_POST
+def confirm_delivery(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id, deleted=False, bought=True)
+    if listing.owner != request.user:
+        return HttpResponseForbidden("You do not have permission to mark this listing as delivered.")
+
+    if not listing.delivered:
+        listing.delivered = True
+        listing.delivered_at = timezone.now()
+        listing.save()
+        messages.success(request, f"Marked '{listing.title}' as delivered.")
+
+    return redirect('user_dashboard', section='listings')
