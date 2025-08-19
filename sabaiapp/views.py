@@ -8,6 +8,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login , logout
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from django.utils import timezone
 
 @csrf_exempt
 def payment_success(request, listing_id):
@@ -94,14 +95,14 @@ def add_listings(request):
 
 @login_required
 def home_listing_page(request):
-    listings = Listing.objects.all()
+    # WE HAVE TO MAKE SURE ONLY NON DELETED LISTINGS ARE SHOWN
+    listings = Listing.objects.filter(deleted=False)
     context = {'listings': listings, 'user': request.user}
     return render(request, 'home_listing_page.html', context=context)
 
-@login_required
+@login_required(login_url='user_signin')
 def listing_detail(request, listing_id):
-
-    listing = get_object_or_404(Listing, id=listing_id)
+    listing = get_object_or_404(Listing, id=listing_id, deleted=False)
     context = {'listing': listing , 'user' : request.user}
     return render(request, 'listing_details.html', context=context)
 
@@ -166,17 +167,15 @@ def user_dashboard(request, section="profile"):
     if section == "profile":
         user = request.user
         context["user"] = user
-        context["listings_count"] = Listing.objects.filter(owner=user).count()
-        context["rents_count"] = Listing.objects.filter(buyer=user).count()
+        context["listings_count"] = Listing.objects.filter(owner=user , deleted=False).count()
+        context["rents_count"] = Listing.objects.filter(buyer=user, deleted=False).count()
         context["payments_count"] = Payment.objects.filter(sender=user).count()
-        context["sold_listings_count"] = Listing.objects.filter(bought=True, owner=user).count()
-        context["bought_listings_count"] = Listing.objects.filter(buyer=user).count()
+        context["sold_listings_count"] = Listing.objects.filter(bought=True, owner=user, deleted=False).count()
+        context["bought_listings_count"] = Listing.objects.filter(buyer=user, deleted=False).count()
     elif section == "listings":
-        context["listings"] = Listing.objects.filter(owner=request.user)
-    elif section == "rents":
-        context["rents"] = Listing.objects.filter(buyer=request.user)
+        context["listings"] = Listing.objects.filter(owner=request.user, deleted=False).order_by('-created_at')
     elif section == "payments":
-        context["payments"] = Payment.objects.filter(sender=request.user)
+        context["payments"] = Payment.objects.filter(sender=request.user).order_by('-created_at')
 
     template = template_map.get(section, "user_dashboard/profile.html")
     return render(request, "user_dashboard/base.html", {
@@ -187,10 +186,10 @@ def user_dashboard(request, section="profile"):
 
 @login_required
 def listing_list(request):
-    listings = Listing.objects.all().order_by('-created_at')
+    listings = Listing.objects.filter(deleted=False).order_by('-created_at')
     query = request.GET.get('search', '').strip().lower()
     listing_type = ''
-    show_available = request.GET.get('available') == 'true'
+    # show_available = request.GET.get('available') == 'true'
 
     if query:
         if query in ['rooms', 'books']:
@@ -208,16 +207,33 @@ def listing_list(request):
         listing_type = type_filter
         listings = listings.filter(listing_type=listing_type)
 
-    if show_available:
+    # if show_available:
         
-        listings = listings.filter(bought=False).exclude(owner=request.user)
+    #     listings = listings.filter(bought=False).exclude(owner=request.user)
 
     context = {
         'listings': listings,
         'query': request.GET.get('search', ''),
         'listing_type': listing_type,
         'user': request.user,
-        'show_available': show_available,
+        # 'show_available': show_available,
     }
 
     return render(request, 'listing_list.html', context)
+
+
+@login_required
+def delete_listing(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id, owner=request.user)
+
+    # ONLY OWNER CAN DELETE THE LISTING
+    if listing.owner != request.user:
+        messages.error(request, "You do not have permission to delete this listing.")
+        return redirect('listing_detail', listing_id=listing.id)
+    if request.method == 'POST':
+        listing.deleted = True
+        listing.deleted_at = timezone.now()
+        listing.save()
+        messages.success(request, "Listing deleted successfully.")
+        return redirect('user_dashboard', section='listings')
+    return redirect('home_listing_page')

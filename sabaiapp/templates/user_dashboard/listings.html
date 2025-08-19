@@ -31,8 +31,38 @@
                 {% endif %}
             </td>
             <td>
-                <a href="{% url 'listing_detail' listing.id %}" class="btn btn-sm btn-outline-light">View</a>
+                {% if not listing.bought %}
+                    <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ listing.id }}">
+                        Delete
+                    </button>
+                    <!-- MODAL  -->
+                    <div class="modal fade" id="deleteModal{{ listing.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ listing.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content bg-dark text-light">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="deleteModalLabel{{ listing.id }}">Confirm Deletion</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    Are you sure you want to delete "<strong>{{ listing.title }}</strong>"?
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <form method="POST" action="{% url 'delete_listing' listing.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- MODAL END -->
+                {% else %}
+                <!-- DONT ALLOW TO DELETE SOLD LISTINGS -->
+                    <span class="text-muted">Cannot delete sold listing</span>
+                {% endif %}
             </td>
+
         </tr>
         {% endfor %}
     </tbody>

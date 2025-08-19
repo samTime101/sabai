@@ -12,4 +12,5 @@ urlpatterns = [
     path('user_dashboard/<str:section>/', views.user_dashboard, name='user_dashboard'),
     path('user_dashboard/', views.user_dashboard, name='user_dashboard'),
     path('listing_list/', views.listing_list, name='listing_list'),
+    path('delete_listing/<int:listing_id>/', views.delete_listing, name='delete_listing'),
 ]

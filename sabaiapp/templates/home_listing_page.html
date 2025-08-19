@@ -150,6 +150,12 @@
     listings.forEach(listing => {
         let iconUrl;
 
+    // ONLY SHOW NAKINEKO SAMAN ALSO NOT OWNED BY CURRENT USER
+    if (listing.buyer_id !== null || listing.owner_id === {{ user.id }}) {
+        return;
+    }
+
+
         // IF USER IS THE OWNER USE RED
         // IF USER IS BUYER USE GREEN
         // IF USER IS NOT BUYER BUT THE ITEM IS BOUGHT USE BLACK
