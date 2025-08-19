@@ -46,3 +46,7 @@ include/
 lib64/
 
 db.sqlite3
+
+media/
+
+sabaiapp/migrations/
